@@ -1,37 +1,59 @@
-# Bacano · Sistema de gestión (demo)
+# Bacano · Show Room · Barber Shop · Sistema VB (demo)
 
-Demo funcional del sistema de gestión para **Bacano Show Room · Barber Shop** (Salta Capital).
-Es un único archivo `index.html`: se abre en cualquier navegador, sin servidor ni instalación.
+Demo de evaluación del **Sistema Vincular Business V26.65** (la misma base que Almacén RAVE, esqueleto V27.2) con la **capa de barbería** de Bacano (Salta Capital, sucursales Centro y Norte).
+Un solo archivo (`index.html`): página pública adelante y panel del equipo en `#acceso`.
 
-## Cómo probarla
-Igual que las demás demos del Sistema RAVE: **adelante la página pública, detrás el panel del equipo**.
+**Demo en línea:** https://raveholding.github.io/Bacano/
 
-- **Página pública** (al abrir el link): servicios, productos, turnero online, Club Bacano y WhatsApp.
-- **Acceso del equipo**: botón al pie de la página pública (o `#acceso`). Se elige el usuario y se ingresa con PIN:
+- Página pública con turnero: `/`
+- Acceso del equipo: `/#acceso`
 
 | Usuario | Rol | PIN | Qué ve |
 |---|---|---|---|
-| Administrador | Dueño | 1111 | Todo, las dos sucursales (incluye alta y edición de productos) |
-| Julián Ferreyra | Encargado · Centro | 2222 | Su sucursal: dashboard, agenda, mostrador, inventario, ranking, clientes y marketing |
+| Administrador | Dueño | 1111 | Todo, las dos sucursales (Resumen, RR. HH., liquidaciones, modelos de trabajo, configuración) |
+| Julián Ferreyra | Encargado · Centro | 2222 | Su sucursal: hoy en el local, agenda, caja, barberos y liquidación, ranking, stock, campañas |
 | Lucas Medina | Encargado · Norte | 3333 | Ídem, sucursal Norte |
-| Tomás Gutiérrez | Barbero · Centro | 4444 | Agenda, mostrador, clientes y sus números |
+| Tomás Gutiérrez | Barbero · Centro | 4444 | Su agenda, Vender, Club y **Mis números** |
+| Recepción Centro · Micaela | Caja | 0000 | Hoy en el local, agenda, caja, Club y campañas de Centro |
+| Recepción Norte · Rocío | Caja | 5555 | Ídem, Norte |
+| Portal del empleado | Empleado | 7777 | Fichaje, recibos, licencias |
 
-- **Tarjeta personal del club**: `#tarjeta=<id-del-cliente>` (se envía por WhatsApp desde la ficha del cliente).
+**Es una demo.** Servicios, precios, barberos, clientes, turnos y ventas son de ejemplo y se guardan sólo en el navegador de quien la prueba (*Configuración → Restablecer datos de demostración* vuelve al inicio). La factura ARCA es de demostración (sin validez fiscal).
 
-## Qué incluye
-- **Página pública**: servicios con precios, equipo, sucursales con “Cómo llegar”, botón de WhatsApp y reserva de turno en 4 pasos (servicios, sucursal y barbero, día y horario, datos). Confirmación por WhatsApp y Google Calendar.
-- **Productos en la página pública**: catálogo por categorías (peinado, barba, cuidado, accesorios y merch) con precio y disponibilidad por sucursal. El cliente arma su pedido y lo envía por WhatsApp a la sucursal para retirar y pagar en el local. No deja reservar más de lo que hay en stock.
-- **Inventario** (administrador y encargados): stock por sucursal, alertas de stock bajo y agotado, productos más vendidos, margen y valor del stock. Registra ingresos de mercadería, conteos y ajustes, y transferencias entre sucursales, con historial de movimientos por producto. Genera el pedido de reposición agrupado por proveedor. Solo el administrador crea o edita productos y precios; cada encargado ve y mueve el stock de su sucursal.
-- **Agenda de turnos**: por día, sucursal y barbero, con estados (a confirmar, confirmado, atendido, no vino, cancelado), confirmación por WhatsApp y cobro directo desde el turno.
-- **Club Bacano**: tarjeta de sellos (10 visitas = corte gratis, configurable). Los clientes se suman desde la web, consultan su tarjeta con su WhatsApp y el premio se canjea en el mostrador.
-- **Marketing**: campañas por WhatsApp que se arman solas (recordatorio de turnos, recuperar inactivos, cumpleaños, a un sello del premio, segunda visita, pedir reseña en Google) y cupones de descuento que se aplican en el mostrador.
-- **Multi-sucursal**: Bacano Centro y Bacano Norte, con vista global o por sucursal.
-- **Mostrador / POS**: cobro rápido con sucursal, cliente (CRM), uno o más servicios, productos (descuentan stock de la sucursal), barbero, medio de pago y propina. Se puede vender solo un producto sin cargar cliente. Los productos no suman sellos del club y van 100% para Bacano. Cola de espera para tomar turnos y cobrar después.
-- **Modelos de trabajo**: alquiler de silla (monto fijo mensual) y comisión por corte (% configurable). Cada cobro guarda su liquidación.
-- **Ranking y trazabilidad**: servicios, facturación, aporte a Bacano, ticket promedio, clientes que vuelven y registro de quién hizo cada servicio.
-- **CRM**: 150 clientes con historial, corte preferido, barbero de confianza, segmentos (VIP, frecuentes, nuevos, inactivos) y contacto por WhatsApp.
+## Qué cambió respecto de la versión anterior
+La demo anterior era una aplicación aparte. Ahora corre **sobre el Sistema VB completo y actualizado**, así que suma todo lo nuevo del núcleo:
+- **Diseño V27.2:** barra lateral por secciones con **Vender POS [F1]**, búsqueda global **Ctrl + K**, campana de avisos, avisos con número en el menú, **tema claro/oscuro**, panel «Hoy» en el Resumen y ayuda de una línea en cada pantalla.
+- **Gestión de caja completa y multisucursal:** una caja por sucursal (Centro y Norte) más la caja principal del dueño, tablero del turno, pagos mixtos, vuelto, Fiado / Cuenta corriente, recargos por medio de pago, Corte X / Corte Z sellados, historial verificable y traspasos entre cajas.
+- **Club Bacano completo:** sellos (cada visita cobrada suma uno, 10 = corte gratis; los productos no suman), niveles por consumo, cumpleaños, monedero, gift cards, cupones (BACANO10, VUELVE15, CUMPLE20) y la membresía **Bacano Pass**.
+- **Recursos Humanos:** legajos de los 11 integrantes, fichaje por PIN, QR, NFC y geocerca, turnos de lunes a sábado (domingo cerrado), licencias con aprobación, documentos, reclutamiento, portal del empleado.
+- **Atención al cliente** (CRM), **compras y proveedores** con cuenta corriente, presupuestos, mermas, importar/exportar y auditoría encadenada.
 
-## Datos de demo
-Al abrir se generan ~60 días de movimientos relativos a la fecha actual. Lo que se cargue durante la presentación queda guardado en el navegador; el botón **Restablecer datos de demo** vuelve al estado inicial.
+## Lo propio de la barbería (sección «Barbería»)
+- **Hoy en el local:** las sillas en vivo (atendiendo, libre, próximo turno), **Llegó → Empezar → Cobrar** y la **cola de espera** para clientes sin turno.
+- **Agenda de turnos:** grilla por día, sucursal y barbero, con estados (a confirmar, confirmado, en el local, atendiendo, atendido, no vino, cancelado), confirmación y recordatorio por WhatsApp, Google Calendar, reprogramación y control de superposición.
+- **Turnero web en 4 pasos** (servicios → sucursal y barbero → día y horario libre → datos): el turno entra solo a la agenda como *a confirmar*.
+- **Cobro en Vender:** el turno pasa a Vender con sus servicios, la propina y el socio; entra en la caja de la sucursal, guarda quién atendió, deja el turno atendido y suma el sello.
+- **Barberos y liquidación:** alquiler de silla (monto fijo mensual) o comisión por corte (% configurable sólo por el administrador); propinas 100 % al barbero, productos 100 % a Bacano; liquidación con pago desde la caja y exportación a Excel.
+- **Ranking y trazabilidad:** servicios, facturación, aporte a Bacano, ticket promedio, clientes que vuelven, servicios más pedidos y Centro vs. Norte.
+- **Stock por sucursal:** cada venta descuenta de la sucursal que cobró; transferencias, conteos, ingresos e historial; pedido de reposición por proveedor por WhatsApp.
+- **Campañas por WhatsApp** que se arman solas: recordatorio de mañana, recuperar inactivos, cumpleaños, a un sello del premio, segunda visita y pedir reseña (sólo a quienes aceptaron mensajes).
+- **Página pública:** servicios, equipo, productos con disponibilidad por sucursal (pedido por WhatsApp para retirar), Club Bacano (alta y tarjeta) y sucursales con «Cómo llegar».
 
-Sistema RAVE · Desarrollado por **VINCULAR BUSINESS** · Único celular (387) 4484132 · vincularbusiness@gmail.com · *“Tu idea, en buenas manos.”*
+## Recorrido sugerido
+1. Abrí la página pública y **reservá un turno** con un barbero de Norte.
+2. Ingresá como **Recepción Norte (5555)**: el turno aparece en la agenda como *a confirmar*; confirmalo por WhatsApp.
+3. En **Hoy en el local** tocá **Cobrar** en una silla ocupada: sumá propina, agregá una pomada en Vender y cobrá con F12.
+4. Mirá **Gestión de caja** (Corte X / Z), **Barberos y liquidación**, **Ranking** y **Stock por sucursal**.
+5. Ingresá como **Tomás (4444)** para ver la agenda y los números de un barbero.
+
+## Cómo se compila
+`fuente/` es la fuente del Sistema VB (Almacén RAVE, V26.65) con la capa ya aplicada. La capa está en `fuente/capa-barberia/` (`patch_bc.py`, `p11-barber.js`, `p11-pub-barber.html`, `bc_brand.py`); para aplicarla a una fuente nueva: `python3 capa-barberia/patch_bc.py <fuente>`.
+
+```
+cd fuente && python3 build.py barber ../index.html
+```
+Prueba en navegador real: `fuente/capa-barberia/pruebas/bc1.py`.
+
+Límites honestos: el aislamiento de datos por sucursal en el servidor está pendiente (en la demo cada usuario ve su sucursal en las pantallas de barbería); textos legales son plantillas [VERIFICAR]; periféricos y NFC sin probar con equipos reales; ARCA real necesita el certificado del comercio.
+
+Desarrollado por **VINCULAR BUSINESS** · Celular (387) 4484132 · https://www.vincularbusiness.com.ar/ · vincularbusiness@gmail.com · *“Tu idea, en buenas manos.”*
