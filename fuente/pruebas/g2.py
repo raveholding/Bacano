@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
     pg.on('console',lambda m:errs.append(m.text[:200]) if m.type=='error' and 'TUNNEL' not in m.text else None)
     ev=pg.evaluate
-    pg.goto('file:///tmp/rave/index.html#acceso');pg.wait_for_timeout(600)
+    pg.add_init_script("try{localStorage.setItem('rave.ux.config','all')}catch(e){}");pg.goto('file:///tmp/rave/index.html#acceso');pg.wait_for_timeout(600)
     pg.select_option('#lu',index=0);pg.fill('#lp','1234');pg.click('[data-act=login]');pg.wait_for_timeout(400)
     ev("location.hash='#panel/caja'");pg.wait_for_timeout(300)
     if pg.locator('#ap').count():
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     chk(pg.locator('#pd-cfg').count()==1,'la pantalla de Configuración tiene la tarjeta «Detalle de los cobros digitales»')
     chk(ev("document.querySelectorAll('#pd-cfg select').length")>10,'matriz por medio y campo con selectores')
     chk(ev("!document.querySelector('#pdc-transferencia-nro')&&!document.querySelector('#pdc-credito-auth')&&!document.querySelector('#pdc-qr-txid')"),'los campos no relajables (N.º de operación, autorización, ID de transacción) no tienen selector')
-    pg.check('#pdc-on');pg.fill('#pdc-acc','alias.rave.test\nCBU 000000');pg.click('[data-act=payCfgSave]');pg.wait_for_timeout(400)
+    pg.click('#pd-cfg .pd-adv summary');pg.check('#pdc-on');pg.fill('#pdc-acc','alias.rave.test\nCBU 000000');pg.click('[data-act=payCfgSave]');pg.wait_for_timeout(400)
     chk(ev("pdOn()")==True and ev("pdCfg().since")>0,'guardar activa el detalle y fija la fecha de inicio')
     chk(ev("pdCfg().accounts.length")==2,'cuentas de destino guardadas')
     chk(ev("S.audit.some(e=>e.action==='COBRO_DETALLE_CONFIG')"),'auditoría del cambio de configuración')

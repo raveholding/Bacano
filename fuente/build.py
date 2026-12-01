@@ -9,7 +9,14 @@ PROFILE=V if V in('kini','solo','v3','barber') else ''
 KINI=V=='kini'
 if PROFILE: V='demo'
 out=sys.argv[2] if len(sys.argv)>2 else 'index.html'
-B=lambda f:open(f,encoding='utf8').read()
+# V27 · el código fuente está organizado por módulo (app/, nucleo/, sistema/, modulos/<área>/, integraciones/).
+# Cada parte se busca por su nombre de archivo, así el orden de armado (lista `parts`) no depende de la carpeta.
+import glob
+SRC={os.path.basename(f):f for d in ('app','nucleo','sistema','modulos','integraciones') for f in glob.glob(d+'/**/*.*',recursive=True)}
+assert len(SRC)==len({f for d in ('app','nucleo','sistema','modulos','integraciones') for f in glob.glob(d+'/**/*.*',recursive=True)}),'nombre de archivo repetido en dos módulos'
+def R(f): return SRC.get(f,f)
+def EX(f): return os.path.exists(R(f))
+B=lambda f:open(R(f),encoding='utf8').read()
 subprocess.check_call(['python3','gen_data.py'],stdout=subprocess.DEVNULL);subprocess.check_call(['python3','assemble.py'],stdout=subprocess.DEVNULL)
 url=os.environ.get('SUPABASE_URL','').rstrip('/');key=os.environ.get('SUPABASE_KEY','')
 if V=='demo': url='';key=''
@@ -22,11 +29,31 @@ if KINI: pub=os.environ.get('PUBLIC_URL','https://raveholding.github.io/KiniDist
 if PROFILE=='v3': pub=os.environ.get('PUBLIC_URL','https://raveholding.github.io/raveV3/')
 # V27.6 · barber = Bacano Show Room · Barber Shop (raveholding/Bacano)
 if PROFILE=='barber': pub=os.environ.get('PUBLIC_URL','https://raveholding.github.io/Bacano/')
+# V27 · demos nuevas de Vincular Business: perfil kini con otra marca (DEMO_ID, DEMO_NOMBRE, DEMO_SLOGAN, DEMO_CANAL, DEMO_MODS).
+# V27.1 · DEMO_PLAN (esencial | mayorista | total) y DEMO_PANTALLAS (ids de pantalla separados por coma): la demo muestra
+#          sólo las pantallas de su rubro mientras siga en su plan; al elegir otro plan en «Módulos» se ve lo de ese plan.
+# V27.6 · DEMO_CATALOGO=almacen (catálogo de almacén/kiosco, sin mayorista) y DEMO_FIJO=1 (el modelo de negocio viene armado y no se cambia).
+# Cada demo usa su propia base en el navegador: todas las demos comparten el dominio raveholding.github.io.
+DEMO=None
+if KINI and os.environ.get('DEMO_ID'):
+    DEMO={'id':os.environ['DEMO_ID'],'nombre':os.environ.get('DEMO_NOMBRE','Demo'),'slogan':os.environ.get('DEMO_SLOGAN','Demo de Vincular Business'),
+          'canal':os.environ.get('DEMO_CANAL','may'),'mods':[m for m in os.environ.get('DEMO_MODS','').split(',') if m],
+          'plan':os.environ.get('DEMO_PLAN','total'),'catalogo':os.environ.get('DEMO_CATALOGO',''),'fijo':os.environ.get('DEMO_FIJO','')=='1','cli':os.environ.get('DEMO_CLIENTE','')=='1','pantallas':[m for m in os.environ.get('DEMO_PANTALLAS','').split(',') if m]}
+    if DEMO['plan'] not in ('esencial','mayorista','total'): sys.exit('DEMO_PLAN inválido: '+DEMO['plan'])
+    pub=os.environ.get('PUBLIC_URL','https://raveholding.github.io/'+DEMO['id']+'/')
 build={'ver':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')+' UTC','variant':V,'db':'rave-almacenrave-v1' if V=='cliente' else {'kini':'rave-kini-demo-v2','solo':'rave-solo-demo-v1','v3':'rave-v3-demo-v2','barber':'rave-bacano-demo-v1'}.get(PROFILE,'rave-cliente-v3'),'publicUrl':pub}
 if PROFILE: build['profile']=PROFILE
+if DEMO: build['db']='vb-demo-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-v2'
 cfg='<script>window.RAVE_BUILD=%s;window.RAVE_CLOUD=%s;</script>\n'%(json.dumps(build),json.dumps({'url':url,'key':key,'slug':slug}))
+# V27.6 aislar: cada demo usa sus propios nombres de datos, canales y caché del celular
+if V=='demo': cfg=cfg.replace('</script>',"(function(){/* V27.6 · Cada demo guarda lo suyo: todas comparten raveholding.github.io y sin esto se mezclan datos entre demos (y con un sistema real abierto en el mismo navegador). */var B=window.RAVE_BUILD;if(!B||B.variant!=='demo'||window.__vbNS)return;var ns=window.__vbNS=B.db+'|';try{var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,P=function(st,x){x=String(x);return st===window.localStorage&&x.indexOf(ns)!==0?ns+x:x};S.getItem=function(x){return g.call(this,P(this,x))};S.setItem=function(x,v){return s.call(this,P(this,x),v)};S.removeItem=function(x){return r.call(this,P(this,x))};}catch(e){}try{var I=window.indexedDB,o=I.open.bind(I),d=I.deleteDatabase.bind(I),N=function(n){n=String(n);return n===B.db||n.indexOf(ns)===0?n:ns+n};I.open=function(n,v){return v===undefined?o(N(n)):o(N(n),v)};I.deleteDatabase=function(n){return d(N(n))};}catch(e){}try{var BC=window.BroadcastChannel;if(BC){var W=function(n){return new BC(ns+n)};W.prototype=BC.prototype;window.BroadcastChannel=W;}}catch(e){}})();"+'</script>',1)
+# V27.6 reiniciar: botón «Reiniciar demo» en el ingreso y al pie del menú
+if V=='demo': cfg=cfg.replace('</script>','(function(){/* V27.6 · Reiniciar demo: borra SÓLO lo de esta demo (sus datos del navegador, su base y la de tarjetas) y recarga con los ejemplos frescos, fechados hoy. */\nvar B=window.RAVE_BUILD;if(!B||B.variant!==\'demo\'||window.vbDemoReset)return;var ns=B.db+\'|\';\nwindow.vbDemoReset=function(sinPreguntar){\n var go=function(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(ns)===0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}\n  try{sessionStorage.clear();}catch(e){}\n  var n=0,fin=function(){if(++n<2)return;location.replace(location.pathname+\'#acceso\');setTimeout(function(){location.reload();},50);};\n  [B.db,\'rave-card\'].forEach(function(db){try{var r=indexedDB.deleteDatabase(db);r.onsuccess=r.onerror=r.onblocked=fin;}catch(e){fin();}});setTimeout(function(){n=1;fin();},1500);};\n if(sinPreguntar)return go();\n var msg=\'Se borra todo lo que se cargó en esta demo en este navegador (ventas, clientes, cambios y configuración) y vuelven los datos de ejemplo, fechados hoy. Las otras demos no se tocan.\';\n if(typeof confirmBox===\'function\')confirmBox(\'Reiniciar la demo\',msg,go,\'Reiniciar\');else if(window.confirm(\'Reiniciar la demo\\n\\n\'+msg))go();};\nvar css=\'.vb-rst{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.85rem;padding:.55rem .9rem;border-radius:10px;border:1px dashed currentColor;background:transparent;color:inherit;opacity:.85;cursor:pointer}.vb-rst:hover{opacity:1}#side .vb-rst{margin:1rem .8rem 1.4rem;width:calc(100% - 1.6rem);justify-content:center}.vb-rst-login{display:flex;justify-content:center;margin:1.2rem 0 .4rem}\';\nvar poner=function(){if(!document.getElementById(\'vb-rst-css\')){var st=document.createElement(\'style\');st.id=\'vb-rst-css\';st.textContent=css;(document.head||document.documentElement).appendChild(st);}\n var side=document.getElementById(\'side\');if(side&&!side.querySelector(\'.vb-rst\')){var b=document.createElement(\'button\');b.type=\'button\';b.className=\'vb-rst\';b.textContent=\'↺ Reiniciar demo\';b.onclick=function(){window.vbDemoReset();};side.appendChild(b);}\n var box=document.querySelector(\'#login .lbox\')||((document.getElementById(\'lp\')||document.getElementById(\'pin\')||{}).parentElement);if(box&&box.nodeType===1&&!box.querySelector(\'.vb-rst-login\')){var w=document.createElement(\'div\');w.className=\'vb-rst-login\';w.innerHTML=\'<button type="button" class="vb-rst">↺ Reiniciar demo (dejarla como nueva)</button>\';w.firstChild.onclick=function(){window.vbDemoReset();};var ref=[].slice.call(box.querySelectorAll(\'p\')).find(function(p){return /Olvidaste/.test(p.textContent);});if(ref)ref.parentElement.insertBefore(w,ref.nextSibling);else box.appendChild(w);}};\nvar mo=new MutationObserver(function(){poner();});var arr=function(){poner();mo.observe(document.body,{childList:true,subtree:true});};\nif(document.body)arr();else document.addEventListener(\'DOMContentLoaded\',arr);})();'+'</script>',1)
+# V27.11 al día: versión nueva publicada → la demo arranca limpia con los ejemplos nuevos
+if V=='demo': cfg=cfg.replace('</script>',"(function(){/* V27.11 · demo siempre al día: si se publicó una versión nueva, se borran SÓLO los datos de esta demo guardados en el navegador y arranca con los ejemplos de la versión nueva */var B=window.RAVE_BUILD;if(!B||B.variant!=='demo'||!window.__vbNS)return;var ns=window.__vbNS,k='__build',cur=String(B.ver||'');try{if(localStorage.getItem(k)===cur)return;var ks=[];for(var i=0;i<localStorage.length;i++){var x=localStorage.key(i);if(x&&x.indexOf(ns)===0)ks.push(x);}ks.forEach(function(x){localStorage.removeItem(x);});try{sessionStorage.clear();}catch(e){}try{indexedDB.deleteDatabase(B.db);indexedDB.deleteDatabase('rave-card');}catch(e){}localStorage.setItem(k,cur);}catch(e){}})();"+'</script>',1)
+if DEMO: cfg=cfg.replace('</script>','window.RAVE_DEMO=%s;</script>'%json.dumps({k:DEMO[k] for k in ('nombre','slogan','canal','mods','plan','pantallas','catalogo','fijo','cli')},ensure_ascii=False),1)
 head=B('p1-head.html')
-head=head.replace("connect-src 'none'","connect-src "+(url if url else "'none'"))
+head=head.replace("connect-src 'none'","connect-src "+((url+' ') if url else '')+"https://ntfy.sh https://nominatim.openstreetmap.org https://router.project-osrm.org").replace("img-src data: blob:","img-src 'self' data: blob: https://ntfy.sh https://tile.openstreetmap.org https://*.basemaps.cartocdn.com")  # V27.19: mapa CARTO y ruteo OSRM de la Torre de Control · V26.68: portero SeguridadRave (avisos por ntfy y foto del timbre)
 if V=='cliente':
     # SEO del menú público (V26.33): título, descripción, dirección canónica y datos del local para buscadores.
     # Reemplaza en Google la dirección vieja (raveholding.github.io/menu-rave) por la actual.
@@ -39,9 +66,48 @@ if V=='cliente':
          '<meta property="og:locale" content="es_AR">\n<script type="application/ld+json">%s</script>')%(seo_t,seo_d,pub,seo_t,seo_d,pub,json.dumps(ld,ensure_ascii=False))
     head=head.replace('<title>Sistema RAVE · Almacén y Licorería RAVE — Demo</title>',seo)
 head=head.replace('<style>',cfg+'<style>',1)
-parts=['p2-core.js','p2b-sort.js','p2c-ux.js','p3-ops.js','p3b-pos.js','p3p-payadj.js','p3n-posquick.js','p3c-cash.js','p3q-cortes.js','p3f-transfers.js','p3g-paydetail.js','p3h-expediente.js','p3i-rubcash.js','p3j-combos.js','p3k-owner.js','p3l-kini.js','p3o-solo.js','p3m-payacc.js','p3d-assist.js','p3e-saledetail.js','p3r-oper.js','p6-loyalty.js','p6c-custadmin.js','p6d-cardportable.js','p6e-wallet.js','p6b-wholesale.js','p6f-credito.js','p6g-wacliente.js','p6h-fidel.js','p6i-fiscal.js','p6j-crm.js','p4-mods.js','p4f-rrhh.js','p4c-compras.js','p4d-compras-ui.js','p4e-factura.js','p4b-online.js','p7a-dash.js','p7b-charts.js','p7c-scale.js','p7-devices.js','p8-legal.js','p9-cloud.js','p9b-arca.js','p9c-tiendanube.js','p5c-menusec.js','p5b-store.js','p5d-cscreen.js','p5-menu-boot.js']
-parts=[p for p in parts if os.path.exists(p)]
-if PROFILE=='barber': parts.insert(parts.index('p5c-menusec.js'),'p11-barber.js')
+parts=['p2-core.js','p2b-sort.js','p2c-ux.js','p2e-movil.js','p2f-ui.js','p2g-launch.js','p3-ops.js','p3b-pos.js','p3p-payadj.js','p3n-posquick.js','p3c-cash.js','p3q-cortes.js','p3f-transfers.js','p3g-paydetail.js','p3h-expediente.js','p3i-rubcash.js','p3j-combos.js','p3k-owner.js','p3l-kini.js','p3o-solo.js','p3m-payacc.js','p3d-assist.js','p3e-saledetail.js','p3r-oper.js','p6-loyalty.js','p6c-custadmin.js','p6d-cardportable.js','p6e-wallet.js','p6b-wholesale.js','p6f-credito.js','p6g-wacliente.js','p6h-fidel.js','p6i-fiscal.js','p6j-crm.js','p6l-omni.js','p6m-omni2.js','p6k-sellonfc.js','p4-mods.js','p4f-rrhh.js','p4c-compras.js','p4d-compras-ui.js','p4e-factura.js','p4b-online.js','p7a-dash.js','p7b-charts.js','p7d-finanzas.js','p7e-fin2.js','p7c-scale.js','p7-devices.js','p7d-nfc.js','p8-legal.js','p9-cloud.js','p9b-arca.js','p9c-tiendanube.js','p11-portero.js','p12-app.js','p13-reparto.js','p14-clubapp.js','p15-canales.js','p16-push.js','p5c-menusec.js','p29-producto-web.js','p5b-store.js','p5d-cscreen.js','p5-menu-boot.js']
+parts=[p for p in parts if EX(p)]
+if PROFILE=='barber':
+    parts.insert(parts.index('p5c-menusec.js'),'p11-barber.js')
+    _i=parts.index('p16-push.js') if 'p16-push.js' in parts else len(parts)  # SIN_PUSH_BARBER
+    parts=[p for p in parts if p not in('p16-push.js','p28-push-optin.js')]
+    parts.insert(min(_i,len(parts)),'p11a-sin-push.js')
+# V26.76 · Gestión integral (p17-gestion.js). GI=1 lo fuerza y GI=0 lo saca (pruebas).
+# V26.77: Almacén RAVE pasa a ser el sistema único y lleva la gestión integral (todo APAGADO hasta que el administrador lo activa en Sistema → Módulos).
+# V26.77 · Precios y etiquetas profesionales (p18-etiquetas.js), mismo criterio. raveV2 y raveV3 no lo llevan.
+# V27.41 · botones grandes en Inicio y barra inferior clara en el celular: sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('QA')=='1') and EX('p2h-acciones.js'): parts.insert(parts.index('p2g-launch.js')+1,'p2h-acciones.js')
+# V27.46 · vender fraccionado por peso o medida: sólo Almacén RAVE (después de p31 para que su «¿Cuánto?» vaya primero)
+FR_ON=(V=='cliente' or os.environ.get('FR')=='1')
+# V27.48 · aviso por voz y notificación de transferencias aprobadas de Mercado Pago: sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('MA')=='1') and EX('p7f-mpaviso.js') and 'p7e-fin2.js' in parts: parts.insert(parts.index('p7e-fin2.js')+1,'p7f-mpaviso.js')
+# V27.47 · datos fiscales y QR de Data Fiscal en el pie de la tienda: sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('FS')=='1') and EX('p8b-fiscal.js') and 'p8-legal.js' in parts: parts.insert(parts.index('p8-legal.js')+1,'p8b-fiscal.js')
+# V27.39 · Vender más visual (más vendidos, tarjetas con foto, barra del celular): por ahora sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('POS3')=='1') and EX('p31-posv3.js'): parts.insert(parts.index('p3n-posquick.js')+1,'p31-posv3.js')
+if FR_ON and EX('p32-fraccion.js'): parts.insert(parts.index('p31-posv3.js')+1 if 'p31-posv3.js' in parts else parts.index('p3n-posquick.js')+1,'p32-fraccion.js')
+# V27.32 · calculador de eventos (Ventas → Eventos y «Armá tu evento» en el menú): por ahora sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('EV')=='1') and EX('p30-eventos.js'): parts.insert(parts.index('p5c-menusec.js'),'p30-eventos.js')
+if EX('p17-gestion.js') and (KINI or V=='cliente' or os.environ.get('GI')=='1') and os.environ.get('GI')!='0':
+    parts.insert(parts.index('p5c-menusec.js'),'p17-gestion.js')
+    if EX('p18-etiquetas.js'): parts.insert(parts.index('p5c-menusec.js'),'p18-etiquetas.js')
+    # V26.78 · circuito mayorista, preventa/GPS/bot/portal, depósitos e inventario (todo apagado en el cliente hasta activarlo)
+    # V27.25 · p26: «Hoy» (centro de trabajo diario) y Agenda de Atención al cliente, sobre el pipeline (p22).
+    for f in ('p19-mayorista.js','p21-stock.js','p20-campo.js','p23-calle.js','p22-pipeline.js','p26-agenda-hoy.js'):
+        if EX(f): parts.insert(parts.index('p5c-menusec.js'),f)
+# V27.19 · Torre de Control (mapa, simulación y tablero de reparto) con los datos de ejemplo de Salta (p25b).
+# V27.23 · también en la demo Mayorista. AlmacenRAVE la suma después, con sus datos reales.
+if KINI and DEMO and DEMO['plan']=='mayorista' and DEMO['canal'] in ('may','both') and EX('p25-torre.js') and 'p23-calle.js' in parts:
+    parts.insert(parts.index('p5c-menusec.js'),'p25b-torre-salta.js');parts.insert(parts.index('p5c-menusec.js'),'p25-torre.js')
+# V27.27 · Notificaciones push: clientes que aceptaron mensajes, invitación y envío por WhatsApp (p28), sobre p16.
+if EX('p28-push-optin.js') and 'p16-push.js' in parts:
+    parts.insert(parts.index('p16-push.js')+1,'p28-push-optin.js')
+# V27.26 · Preventistas y rutas + reposición automática (p27), sobre Proveedores y compras (p4c/p4d).
+if EX('p27-preventistas.js') and 'p4d-compras-ui.js' in parts:
+    parts.insert(parts.index('p4e-factura.js' if 'p4e-factura.js' in parts else 'p4d-compras-ui.js')+1,'p27-preventistas.js')
+# V27.18 · Licencia, avisos de vencimiento, Consola VB y copias de seguridad: sólo el sistema con nube (cliente).
+if V=='cliente' and EX('p24-licencia.js'): parts.insert(parts.index('p5c-menusec.js'),'p24-licencia.js')
 # V26.37 · Centro Inteligente (p10-centro.js): módulo aislado.
 # V26.40: aprobado por el dueño para Almacén RAVE (apagado por defecto; lo activa el administrador). Kini no lo lleva salvo CI=1.
 # raveV2 (solo) y Kini no llevan el Centro Inteligente: es de raveV3 y de Almacén RAVE (apagado)
@@ -50,9 +116,9 @@ if (V in ('demo','cliente') and PROFILE not in('kini','solo','barber')) or os.en
 # apruebe la demostración. El cliente (Almacén RAVE) y Kini NO la llevan; con R2AVE=1 se fuerza (pruebas).
 # V26.43: el equipo SVB R2AVE y su centro vivo SÓLO en raveV3 (perfil v3). El cliente, raveV2 y Kini no los llevan.
 # V26.45: aprobado por el dueño para Almacén RAVE (2026-11-02): el cliente también lleva el equipo y el centro vivo.
-if ('p10-centro.js' in parts and (PROFILE=='v3' or V=='cliente') and os.environ.get('R2AVE','1')!='0') or os.environ.get('R2AVE')=='1': parts.append('p10b-r2ave.js');parts.append('p10c-vivo.js') if os.path.exists('p10c-vivo.js') else None
+if ('p10-centro.js' in parts and (PROFILE=='v3' or V=='cliente') and os.environ.get('R2AVE','1')!='0') or os.environ.get('R2AVE')=='1': parts.append('p10b-r2ave.js');parts.append('p10c-vivo.js') if EX('p10c-vivo.js') else None
 # V26.52 · R2AVE en Telegram (p10d-telegram.js, prompt 4.35): Almacén RAVE (real, con la nube) y raveV3 (demo simulada). Kini y raveV2 no.
-if os.path.exists('p10d-telegram.js') and ((V=='cliente' or PROFILE=='v3') and os.environ.get('TG','1')!='0' or os.environ.get('TG')=='1'): parts.append('p10d-telegram.js')
+if EX('p10d-telegram.js') and ((V=='cliente' or PROFILE=='v3') and os.environ.get('TG','1')!='0' or os.environ.get('TG')=='1'): parts.append('p10d-telegram.js')
 import base64
 def kini_brand(h):
     # Marca de la demo Kini: logo y colores (se reemplazan con los del cliente cuando lleguen); los créditos de Vincular Business no se tocan
@@ -64,6 +130,8 @@ def kini_brand(h):
         svg='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><rect width="320" height="180" rx="22" fill="#1f3a5f"/><text x="160" y="98" font-family="Arial,Helvetica,sans-serif" font-size="74" font-weight="700" fill="#ffffff" text-anchor="middle">KINI</text><text x="160" y="140" font-family="Arial,Helvetica,sans-serif" font-size="22" letter-spacing="4" fill="#f2b33d" text-anchor="middle">DISTRIBUIDORA</text></svg>'
         uri='data:image/svg+xml;base64,'+base64.b64encode(svg.encode()).decode()
     h=re.sub(r'const LOGO_MENU="[^"]*"','const LOGO_MENU="%s"'%uri,h,count=1)
+    lt=os.environ.get('KINI_LOGO_TICKET','')   # V27.6 · logo en negro sobre blanco para la impresora térmica (el de color con fondo oscuro sale como un bloque negro)
+    if lt and os.path.exists(lt): uri='data:image/svg+xml;base64,'+base64.b64encode(open(lt,'rb').read()).decode() if lt.endswith('.svg') else 'data:image/png;base64,'+base64.b64encode(open(lt,'rb').read()).decode()
     h=re.sub(r'const LOGO_TICKET="[^"]*"','const LOGO_TICKET="%s"'%uri,h,count=1)
     c1=os.environ.get('KINI_C1','#1b1b1b');c2=os.environ.get('KINI_C2','#5fd33a');c3=os.environ.get('KINI_C3','#3fa521')
     h=h.replace('--ink:#242220;','--ink:%s;'%c1,1).replace('--gold:#c9963e;','--gold:%s;'%c2,1).replace('--gold2:#a87a28;','--gold2:%s;'%c3,1)
@@ -81,6 +149,18 @@ def kini_brand(h):
     h=h.replace('--gold:#c9963e','--gold:%s'%c2)
     h=h.replace('--gold-deep:#dba854','--gold-deep:%s'%c2)
 
+    # V26.76: el menú público de Kini no lleva datos ocultos de RAVE (dirección, mapa, WhatsApp) ni la regla de envío gratis del macrocentro
+    for o,n in [('Licoreria+RAVE+Urquiza+1052+Salta+Argentina','Salta+Argentina'),('Licoreria+RAVE,+Urquiza+1052,+Salta,+Argentina','Salta,+Argentina'),
+                ('Grocery &amp; Liquor Store · Urquiza 1052 · Salta, Argentina','Wholesale distributor · demo'),('Urquiza 1052, Salta, Argentina','Salta, Argentina (demo)'),
+                ('5493874574892','5493874484132'),
+                ("envGratis:{on:true,zona:'el macrocentro de Salta'","envGratis:{on:false,zona:'la zona de reparto'"),
+                ("envGratis:{zona:'el macrocentro de Salta',combos:2,vinos:3,palabras:['vino','tinto','malbec']}","envGratis:null"),
+                ('Comprando **2 combos** o **3 vinos**, el envío es **gratis** dentro del macrocentro y alrededores.','Pedidos mayoristas con envío a toda la provincia (demo).'),
+                ('Buy **2 combos** or **3 wines** and delivery is **free** in the downtown area and surroundings.','Wholesale orders with delivery across the province (demo).'),
+                ('Grocery & Liquor store · Urquiza 1052 · Salta, Argentina','Wholesale distributor · demo'),('Grocery & Liquor store · Salta','Wholesale distributor'),
+                ("mapQuery:'Licoreria RAVE, Salta","mapQuery:'Salta"),("dir:'Urquiza 1052, Salta'","dir:'Depósito Kini (demo), Salta'"),('placeholder="387 4574892"','placeholder="387 4000000"'),
+                ('<strong>2 combos<\\/strong> o <strong>3 vinos<\\/strong>, el envío es <strong>gratis<\\/strong> dentro del macrocentro y alrededores.','pedidos mayoristas con envío a toda la provincia (demo).')]:
+        h=h.replace(o,n)
     return h
 def solo_brand(h,v3=False):
     # V26.63 · raveV2 = «Mi Negocio»: sistema genérico, sin rubro de negocio (verde comercial).
@@ -118,14 +198,79 @@ def solo_brand(h,v3=False):
     h=h.replace('</style>','.btn.gold,.fk.gold,.fk.gold small,.cmp .btn.gold,html[data-theme=dark] .btn.gold,html[data-theme=dark] .fk.gold,html[data-theme=dark] .fk.gold small{color:#000!important}html[data-theme=dark] .cmp-tab.on{color:%s}html[data-theme=dark]{--gold2:%s}\n</style>'%(lt,lt),1)
     return h
 vbj='const VB_BANNER="data:image/webp;base64,'+base64.b64encode(open('assets/vb-banner.webp','rb').read()).decode()+'";\n'
+# V27.28 · kit CRUD (editar, borrar con deshacer, selección múltiple): va al final, después de todos los módulos.
+if EX('p29-crud.js'): parts.append('p29-crud.js')
+# V27.49 · Inventario rápido y legible (de a 60, tarjetas en celular, «Más filtros»): sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('IV')=='1') and EX('p33-inventario.js'): parts.append('p33-inventario.js')
+# V27.50 · Caja más corta y rápida (acciones arriba, rubros y filtros plegados, tarjetas en celular): sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('IV')=='1') and EX('p34-caja.js'): parts.append('p34-caja.js')
+# V27.51 · Mermas y devoluciones: «Cargar merma» en la pantalla, contadores en 0 ocultos y tarjetas en celular
+if 'p34-caja.js' in parts and EX('p35-mermas.js'): parts.append('p35-mermas.js')
+# V27.53 · orden del contenido en todas las pantallas (celular): título y acción principal, Exportar en un botón, ayudas plegadas, números compactos
+if 'p34-caja.js' in parts and EX('p36-orden.js'): parts.append('p36-orden.js')
+# V27.54 · Cargar factura: QR de ARCA con la cámara, foto/PDF sin inventar datos, origen de cada dato
+if (V=='cliente' or os.environ.get('IV')=='1') and EX('p37-factura-qr.js') and 'p4e-factura.js' in parts: parts.append('p37-factura-qr.js')
+# V27.55 · historial de precios por artículo y pantallas largas en secciones plegables (celular)
+if 'p34-caja.js' in parts and EX('p38-precios-secciones.js') and 'p17-gestion.js' in parts: parts.append('p38-precios-secciones.js')
+# V27.56 · Vender con el celular (escáner con la cámara) y pantallas de secciones de a una
+if (V=='cliente' or os.environ.get('IV')=='1') and EX('p39-escaner-movil.js'): parts.append('p39-escaner-movil.js')
+# V27.57 · diseño profesional en todas las pantallas (ayudas y notas técnicas plegadas, sin [VERIFICAR], tablas y tarjetas parejas)
+if 'p34-caja.js' in parts and EX('p40-diseno.js'): parts.append('p40-diseno.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
+if DEMO:
+    N=DEMO['nombre']
+    for a,b in [('Kini Distribuidora',N),('KINI DISTRIBUIDORA',N.upper()),('Club Kini','Club '+N),('Kini Club',N+' Club'),('Sistema Kini','Sistema VB'),
+                ('alt=\\"Kini','alt=\\"'+N),('class=\\"foot-brand\\">KINI<','class=\\"foot-brand\\">'+N.upper()+'<'),('<title>Kini','<title>'+N),
+                ('Distribuidora mayorista · demo',DEMO['slogan']),('Kini: proveedores, deudas y orden de ejemplo','Datos de ejemplo: proveedores, deudas y orden'),('Wholesale distributor · demo',DEMO['slogan'])]:
+        html=html.replace(a,b)
+if DEMO:
+    # V27.37 · las demos no muestran la fecha de compilación en Configuración (dato interno)
+    import re as _re
+    html=_re.sub(r"<p class=\"sm mut\">Sistema (?:RAVE|VB) · \$\{IS_CLIENT\?'versión del cliente':'demo de evaluación'\} · compilada \$\{esc\(BUILD_VER\)\}</p>",'',html)
 if PROFILE in('solo','v3'): html=solo_brand(html,PROFILE=='v3')
 if PROFILE=='barber':
     sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'capa-barberia'))
     import bc_brand
     html=bc_brand.brand(html)
+# V26.69 · app instalable (PWA): manifiesto del sistema, manifiesto del Club, service worker e íconos junto al HTML
+APPN={'demo-vb':(DEMO['nombre'] if DEMO else '','VB','Club VB'),'cliente':('AlmacenRAVE','RAVE','Club RAVE'),'kini':('Kini Distribuidora','Kini','Club Kini'),'v3':('Sistema VB Empresas','VB','Club VB'),'solo':('Sistema VB','VB','Club VB')}.get('cliente' if V=='cliente' else ('demo-vb' if DEMO else PROFILE),('Sistema RAVE','RAVE','Club RAVE'))
+html=html.replace('<meta name="theme-color" content="#242220">','<meta name="theme-color" content="#242220">\n<link rel="manifest" id="pwa-man" href="app.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="%s">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'%APPN[1],1)
+html=html.replace("base-uri 'none'","manifest-src 'self'; worker-src 'self'; base-uri 'none'",1)
+def pwa_files(d):
+    from PIL import Image,ImageDraw,ImageFont
+    LOGOPNG='capa-barberia/bacano-logo.jpg' if PROFILE=='barber' else 'build/logo_public.png' # PWA_BARBER
+    TH='#141414' if PROFILE=='barber' else '#242220'
+    def icon(n,mask=False):
+        bg='#242220'
+        if not KINI and PROFILE not in('solo','v3'): bg=Image.open(LOGOPNG).convert('RGB').getpixel((3,3))
+        im=Image.new('RGB',(n,n),bg);dr=ImageDraw.Draw(im)
+        if not KINI and PROFILE not in('solo','v3'):
+            lg=Image.open(LOGOPNG).convert('RGB');w=int(n*(.62 if mask else .82));h=int(lg.height*w/lg.width);lg=lg.resize((w,h),Image.LANCZOS);im.paste(lg,((n-w)//2,(n-h)//2))
+        else:
+            ft=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',int(n*(.42 if mask else .55)));t=APPN[1][:2]
+            bb=dr.textbbox((0,0),t,font=ft);dr.text(((n-bb[2]-bb[0])/2,(n-bb[3]-bb[1])/2-bb[1]/2),t,font=ft,fill='#c9963e')
+        return im
+    for n in (180,192,512):icon(n).save(os.path.join(d,'app-%d.png'%n),optimize=True)
+    icon(512,True).save(os.path.join(d,'app-512m.png'),optimize=True)
+    ic=[{'src':'app-192.png','sizes':'192x192','type':'image/png'},{'src':'app-512.png','sizes':'512x512','type':'image/png'},{'src':'app-512m.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]
+    base={'lang':'es-AR','dir':'ltr','display':'standalone','display_override':['standalone','minimal-ui'],'background_color':TH,'theme_color':TH,'scope':'./','icons':ic}
+    APP=('Bacano','Bacano','Club Bacano') if PROFILE=='barber' else APPN
+    m1=dict(base,id='./?app=sistema',name=APP[0]+' · Sistema',short_name=APP[1],description=('Sistema de gestión de la barbería: agenda, caja, stock, barberos y Club.' if PROFILE=='barber' else 'Sistema de gestión: ventas, caja, stock, clientes, reparto y seguridad.'),start_url='./#acceso',orientation='any',categories=['business','productivity'],
+            shortcuts=([{'name':'Vender','url':'./#panel/vender'},{'name':'Agenda','url':'./#panel/bcagenda'},{'name':'Hoy en el local','url':'./#panel/bchoy'}] if PROFILE=='barber' else [{'name':'Vender','url':'./#panel/vender'},{'name':'Reparto','url':'./#panel/reparto'},{'name':'Mi hoja de ruta','url':'./#panel/copiloto'}]))
+    m2=dict(base,id='./?app=club',name=APP[2],short_name=APP[2][:12],description='Tu tarjeta del Club, beneficios, pedidos y contacto con el local.',start_url='./#mitarjeta',orientation='portrait',categories=['shopping','lifestyle'])
+    json.dump(m1,open(os.path.join(d,'app.webmanifest'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
+    json.dump(m2,open(os.path.join(d,'club.webmanifest'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
+    sw=open(R('pwa-sw.js'),encoding='utf8').read().replace('__NS__',build['db']).replace('__VER__',build['ver']+' '+V).replace('__SBURL__',url or '').replace('__SBKEY__',key or '')
+    if PROFILE=='barber' and '/* V26.73 · Notificaciones push' in sw: sw=sw[:sw.index('/* V26.73 · Notificaciones push')].rstrip()+'\n'
+    open(os.path.join(d,'sw.js'),'w',encoding='utf8').write(sw)
 open(out,'w',encoding='utf8').write(html)
+pwa_files(os.path.dirname(os.path.abspath(out)))
+if PROFILE=='barber':
+    import tempfile,shutil
+    _t=tempfile.mkdtemp();shutil.copy(out,os.path.join(_t,'index.html'))
+    for _s in ('quitar_notif.py','quitar_portero.py'): subprocess.check_call(['python3',os.path.join(os.path.dirname(os.path.abspath(__file__)),'capa-barberia',_s),_t],stdout=subprocess.DEVNULL)
+    shutil.copy(os.path.join(_t,'index.html'),out);html=open(out,encoding='utf8').read();shutil.rmtree(_t)
 m=re.search(r'\n<script>\n(.*?)\n</script>\n</body>',html,re.S)
 open('all.js','w',encoding='utf8').write(m.group(1))
 subprocess.check_call(['node','--check','all.js'])

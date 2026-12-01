@@ -60,6 +60,7 @@ html[data-theme=dark] .bc-brpill{color:color-mix(in srgb,var(--c) 55%,#fff)}
 .bc-pod{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2rem;position:relative}.bc-pod.p0{border-top:4px solid #d4a017}.bc-pod.p1{border-top:4px solid #9ca3af}.bc-pod.p2{border-top:4px solid #b45309}
 .bc-medal{position:absolute;top:.5rem;right:.7rem;font-size:1.4rem}.bc-big{font-size:1.5rem;font-weight:800}
 .bc-bar{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:.5rem;align-items:center;margin:.35rem 0}.bc-bar i{display:block;height:10px;border-radius:99px;background:var(--gold)}.bc-bar span{font-size:.88rem}
+#view .btn svg,#view .vb-hrow svg,#view .bc-head svg{width:1.15em;height:1.15em;flex:none}
 @media (prefers-reduced-motion:reduce){.bc-tb{transition:none}}
 '''
 def brand(h):
@@ -78,9 +79,11 @@ def brand(h):
                 ('Almacén y Licorería RAVE, Urquiza 1052, Salta, Argentina. Contacto: WhatsApp 387 4574892.','Bacano Show Room · Barber Shop (demo de evaluación, datos de ejemplo).'),
                 ('Almacén y Licorería RAVE','Bacano Barber Shop'),('Almacén y Licorería · Salta','Show Room · Barber Shop · Salta')]:
         h=h.replace(o,n)
-    old='Usuarios de prueba: ADMIN · 1234 / Supervisor · 1111 / Mostrador · 0000${S.users.some(u=>u.role===\'empleado\'&&u.pin===\'2222\')?\' / Empleado (portal) · 2222\':\'\'}'
-    assert old in h,'texto de usuarios de prueba no encontrado'
-    h=h.replace(old,'Usuarios de prueba: Administrador 1111 · Julián, encargado Centro 2222 · Lucas, encargado Norte 3333 · Tomás, barbero 4444 · Recepción Centro 0000 · Recepción Norte 5555 · Portal del empleado 7777',1)
+    m=re.search(r"Usuarios de prueba: ADMIN[^<]*",h); assert m,'texto de usuarios de prueba no encontrado'
+    h=h[:m.start()]+'Usuarios de prueba: Administrador 1111 · Julián, encargado Centro 2222 · Lucas, encargado Norte 3333 · Tomás, barbero 4444 · Recepción Centro 0000 · Recepción Norte 5555 · Portal del empleado 7777'+h[m.end():]
+    # sin notificaciones push (se quitó el módulo al compilar): fuera el permiso y los textos que lo nombran
+    h=h.replace("PERMS={push:'Notificaciones push: campañas a los clientes del Club',","PERMS={",1).replace("Atención al cliente, WhatsApp y avisos push","Atención al cliente y WhatsApp")
+    h=h.replace("['transfer_funds','hr_approve','finance','push']","['transfer_funds','hr_approve','finance']").replace("'accounting_admin','push'])if","'accounting_admin'])if").replace("'menuadmin','crm','push','botwa']","'menuadmin','crm','botwa']")
     # tema propio de este sitio (los repositorios comparten el origen raveholding.github.io)
     h=h.replace("localStorage.getItem('rave.theme')","localStorage.getItem('rave.theme.bacano')",1).replace("localStorage.setItem('rave.theme',n)","localStorage.setItem('rave.theme.bacano',n)",1)
     assert "rave.theme.bacano" in h
@@ -92,5 +95,9 @@ def brand(h):
         e+=2 if h[e]=='\\' else 1
     e+=1
     doc=open(os.path.join(HERE,'p11-pub-barber.html'),encoding='utf8').read().replace('__LOGO__',menu)
-    h=h[:k]+json.dumps(doc,ensure_ascii=False).replace('</','<\\/')+h[e:]
+    h=h[:i]+'const PUB_DOC_FULL='+json.dumps(doc,ensure_ascii=False).replace('</','<\\/')+h[e:]
+    # la portada se arma al momento: con «una sola sucursal» sin el menú ni la sección de sucursales
+    h=h.replace('function buildPubDoc(){','''function bcPubAdapt(){bcApplyMulti();let d=PUB_DOC_FULL;if(!bcMulti()){const b=BC_ALL[0];d=d.replace('<a href="#sucursales">Sucursales</a>','').replace('Centro y Norte',b.short).replace('<b>Bacano Centro</b> o <b>Bacano Norte</b>','<b>'+b.name+'</b>').replace('</style>','#sucursales{display:none}</style>');}return d;}
+const PUB_DOC={replace:(a,b)=>bcPubAdapt().replace(a,b)};
+function buildPubDoc(){''',1)
     return h

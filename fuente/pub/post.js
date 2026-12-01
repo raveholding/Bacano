@@ -294,7 +294,7 @@
     if(!c){
       o.innerHTML='<div class="mt-w">'+top+'<div class="mt-card"><div class="mt-k">'+L('Club','Club')+'</div><div class="mt-n">'+L('No hay una tarjeta en este celular','No card on this phone')+'</div><div class="mt-s">'+L('Sumate al Club desde el menú o pedile al local el enlace de tu tarjeta.','Join the Club from the menu or ask the shop for your card link.')+'</div></div>'
         +'<div class="mt-btns"><button type="button" class="mt-b big" id="mt-menu">'+L('Ir al menú y sumarme','Go to the menu and join')+'</button>'+(wa?'<a class="mt-b wa" style="grid-column:1/-1" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(L('Hola! Ya soy socio del Club pero no veo mi tarjeta en este celular. ¿Me mandan el enlace de mi tarjeta? Mi nombre es: ','Hi! I am a Club member but I cannot see my card on this phone. Could you send me my card link? My name is: '))+'">💬 '+L('Pedir mi tarjeta por WhatsApp','Ask for my card on WhatsApp')+'</a>':'')+'</div></div>';
-      document.body.appendChild(o); $('#mt-x').addEventListener('click',mtClose); $('#mt-menu').addEventListener('click',function(){mtClose(); var j=document.querySelector('#club,#loy,.loy-join'); if(j) j.scrollIntoView({behavior:'smooth'});}); return;
+      document.body.appendChild(o); $('#mt-x').addEventListener('click',mtClose); $('#mt-menu').addEventListener('click',function(){mtClose(); var j=document.querySelector('#club,#loy,.loy-join'); if(j) j.scrollIntoView({behavior:'smooth'});}); mtAppify(o,'',null); return;
     }
     var g=c.goal||8, n=Math.min(c.stamps||0,g), dots=''; for(var i=0;i<g;i++) dots+='<i class="'+(i<n?'on':'')+'">'+(i<n?'★':'')+'</i>';
     var left=Math.max(0,g-n), hello=L('Hola, soy ','Hi, I am ')+(c.name||'')+(c.pending?'':L(', socio N.º ',', member #')+c.num)+L(' del Club. ',' from the Club. ');
@@ -319,7 +319,7 @@
       +'<button type="button" class="mt-b" id="mt-home">📌 '+L('Tenerla en mi inicio','Keep it on my home screen')+'</button></div>'
       +'<div class="mt-tip" id="mt-msg" role="status"></div>'
       +'<p class="mt-tip">'+L('Esta tarjeta es personal y queda guardada en este celular. Si cambiás de celular, pedile al local el enlace de tu tarjeta. En el mostrador también te suman sellos con tu DNI.','This card is personal and is kept on this phone. If you change phones, ask the shop for your card link. At the counter they can also add stamps with your ID number.')+'</p></div>';
-    document.body.appendChild(o); o.scrollTop=sc;
+    document.body.appendChild(o); mtAppify(o,id,c); o.scrollTop=sc;
     function say(t){ var m=$('#mt-msg'); if(m) m.textContent=t; }
     $('#mt-x').addEventListener('click',mtClose);
     $('#mt-menu').addEventListener('click',mtClose);
@@ -362,8 +362,178 @@
       img.onerror=function(){ fin(); }; img.src=u;
     }catch(e){ cb(false); }
   }
+  /* ===== V26.69 · APP DEL CLIENTE: pestañas Tarjeta · Beneficios · Pedidos · Contacto (+ instalar la app) ===== */
+  var mtTab='card', mtPedT=null;
+  function RA(){ try{ return window.parent.RAVE_APP||null; }catch(e){ return null; } }
+  function pedsGet(){ try{ var a=JSON.parse(localStorage.getItem('rave.peds')||'[]'); return Array.isArray(a)?a.filter(function(x){return x&&/^[A-Za-z0-9_-]{16,40}$/.test(x.tok||'');}):[]; }catch(e){ return []; } }
+  function pedsSet(a){ try{ localStorage.setItem('rave.peds',JSON.stringify(a.slice(0,10))); }catch(e){} }
+  window.RAVE_PED_ADD=function(p){ var a=pedsGet().filter(function(x){return x.tok!==p.tok;}); a.unshift(p); pedsSet(a); };
+  function appStyle(){ if($('#mta-style')) return; var st=document.createElement('style'); st.id='mta-style';
+    st.textContent='#mt-full .mt-w{padding-bottom:96px}#mt-full .mta-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#16130f;border-top:1px solid #3a3020;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:2}'
+     +'#mt-full .mta-nav button{background:none;border:0;color:#bfb29a;font:600 .72rem Poppins,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;cursor:pointer;min-height:52px}'
+     +'#mt-full .mta-nav button span{font-size:1.35rem;line-height:1}#mt-full .mta-nav button[aria-selected=true]{color:#16130f;background:#e8c98d}'
+     +'#mt-full .mta-inst{display:flex;align-items:center;gap:10px;background:#2a2318;border:1px solid #5a4724;border-radius:14px;padding:10px 12px;margin-bottom:12px}#mt-full .mta-inst b{flex:1;font-size:.9rem}'
+     +'#mt-full .mta-inst button{background:#e8c98d;color:#16130f;border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}#mt-full .mta-inst .x{background:none;color:#bfb29a;padding:4px 8px}'
+     +'#mt-full .mta-h{font:700 1.15rem Georgia,serif;color:#e8c98d;margin:4px 0 10px}#mt-full .mta-c{background:#1f1b15;border:1px solid #3a3020;border-radius:14px;padding:12px;margin-bottom:10px}'
+     +'#mt-full .mta-c small{color:#bfb29a}#mt-full .mta-cp{display:flex;align-items:center;gap:8px}#mt-full .mta-cp code{font-size:1.05rem;color:#e8c98d;font-weight:700}#mt-full .mta-cp button{margin-left:auto}'
+     +'#mt-full .mta-btn{display:flex;align-items:center;gap:10px;width:100%;background:#2a2318;color:#fff;border:1px solid #4a3b20;border-radius:14px;padding:12px 14px;margin-bottom:8px;font:600 1rem Poppins,Arial,sans-serif;text-decoration:none;cursor:pointer;text-align:left}'
+     +'#mt-full .mta-btn span{font-size:1.35rem}#mt-full .mta-btn.wa{background:#128c4a;border-color:#128c4a}#mt-full .mta-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
+     +'#mt-full .mta-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 6px}#mt-full .mta-steps i{height:6px;border-radius:3px;background:#3a3020}#mt-full .mta-steps i.on{background:#e8c98d}#mt-full .mta-steps i.bad{background:#c0392b}'
+     +'#mt-full .mta-pin{font:800 1.8rem Poppins,Arial,sans-serif;letter-spacing:.3em;color:#fff;text-align:center;background:#16130f;border:1px dashed #e8c98d;border-radius:12px;padding:6px;margin:8px 0}'
+     +'#mt-full .mta-est{font-weight:700;font-size:1.05rem}#mt-full .mta-mut{color:#bfb29a;font-size:.85rem}#mt-full .mta-sm{background:none;border:1px solid #5a4724;color:#e8c98d;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:600}';
+    document.head.appendChild(st); }
+  var EST={recibido:['📨',L('Recibido','Received'),1],confirmado:['✅',L('Confirmado','Confirmed'),1],preparando:['👨‍🍳',L('Preparando tu pedido','Preparing your order'),2],listo:['📦',L('Listo para salir','Ready to go'),3],en_camino:['🛵',L('En camino','On the way'),4],entregado:['🎉',L('Entregado','Delivered'),5],ausente:['🚪',L('No te encontramos','We could not find you'),-1],cancelado:['✖️',L('Cancelado','Cancelled'),-1]};
+  function paneBen(id,c){var h='<div class="mta-h">'+L('Tus beneficios','Your benefits')+'</div>';
+    if(c){ if(c.rewards) h+='<div class="mta-c">🎁 <b>'+L('Tenés un premio para canjear','You have a reward')+'</b><br><small>'+esc(c.rewardText||'')+' · '+L('mostrá tu código en el mostrador','show your code at the counter')+'</small></div>';
+      else h+='<div class="mta-c">⭐ '+L('Te faltan ','')+Math.max(0,(c.goal||8)-(c.stamps||0))+L(' sellos para tu premio',' stamps to your reward')+(c.rewardText&&!/a definir/i.test(c.rewardText)?'<br><small>'+esc(c.rewardText)+'</small>':'')+'</div>';
+      if(c.tier) h+='<div class="mta-c">'+({bronce:'🥉',plata:'🥈',oro:'🥇'}[c.tier.k]||'⭐')+' '+L('Nivel ','Level ')+'<b>'+esc(c.tier.name)+'</b>'+(c.tier.pct?' · '+c.tier.pct+' % '+L('de descuento','off'):'')+(c.tier.next?'<br><small>'+L('Te faltan ','')+money((c.tier.missing||0)/100)+L(' de compras para '+esc(c.tier.next),' to reach '+esc(c.tier.next))+'</small>':'')+'</div>';
+      if(c.saldo!==null&&c.saldo!==undefined) h+='<div class="mta-c">👛 '+L('Crédito en el local','Credit at the shop')+': <b>'+money(c.saldo/100)+'</b></div>';
+      if(c.member) h+='<div class="mta-c">⭐ '+L('Membresía','Membership')+': <b>'+esc(c.member.name)+'</b></div>'; }
+    var cs=[]; try{ cs=API.coupons(id)||[]; }catch(e){}
+    h+='<div class="mta-h" style="font-size:1rem">'+L('Cupones','Coupons')+'</div>'+(cs.length?cs.map(function(x){return '<div class="mta-c"><div class="mta-cp"><code>'+esc(x.code)+'</code><button type="button" class="mta-sm" data-copy="'+esc(x.code)+'">'+L('Copiar','Copy')+'</button></div><div>'+esc(x.desc)+'</div><small>'+esc(x.cond||'')+'</small></div>';}).join(''):'<p class="mta-mut">'+L('No hay cupones activos ahora.','No active coupons now.')+'</p>');
+    var ps=[]; try{ ps=API.plans()||[]; }catch(e){}
+    if(ps.length) h+='<div class="mta-h" style="font-size:1rem">'+L('Membresías','Memberships')+'</div>'+ps.map(function(p){return '<div class="mta-c"><b>'+esc(p.name)+'</b> · '+money(p.price)+' / '+esc(p.period)+'<br><small>'+esc(p.desc||'')+'</small></div>';}).join('');
+    return h; }
+  function panePed(){var P=pedsGet(), wa=mtWa();
+    if(!P.length) return '<div class="mta-h">'+L('Tus pedidos','Your orders')+'</div><div class="mta-c">'+L('Todavía no hiciste pedidos con envío desde este celular.','You have not placed delivery orders from this phone yet.')+'</div><button type="button" class="mta-btn" data-mta="menu"><span>🛒</span>'+L('Hacer un pedido','Place an order')+'</button>';
+    return '<div class="row" style="display:flex;align-items:center"><div class="mta-h" style="flex:1">'+L('Tus pedidos','Your orders')+'</div><button type="button" class="mta-sm" data-mta="refresh">↻ '+L('Actualizar','Refresh')+'</button></div><div id="mta-peds">'+P.map(function(p){return pedHtml(p,null);}).join('')+'</div>'; }
+  function pedHtml(p,st){var e=st&&EST[st.estado]?EST[st.estado]:(p.st&&EST[p.st]?EST[p.st]:EST.recibido), k=e[2], wa=mtWa(), steps='';
+    for(var i=1;i<=5;i++) steps+='<i class="'+(k<0?(i===1?'bad':''):(i<=k?'on':''))+'"></i>';
+    var fin=st&&(st.estado==='entregado'||st.estado==='cancelado');
+    return '<div class="mta-c" data-tok="'+esc(p.tok)+'"><div style="display:flex;gap:8px;align-items:center"><span style="font-size:1.5rem">'+e[0]+'</span><div style="flex:1"><div class="mta-est">'+esc(e[1])+'</div><small>'+(p.n?'#'+esc(p.n)+' · ':'')+new Date(p.ts||Date.now()).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(p.total?' · '+money(p.total):'')+'</small></div></div>'
+      +'<div class="mta-steps">'+steps+'</div>'+(st&&st.eta&&!fin?'<small>⏱️ '+L('Llega en ','Arrives in ')+esc(st.eta)+'</small><br>':'')+(st&&st.rep&&!fin?'<small>🛵 '+L('Te lo lleva ','Delivered by ')+esc(st.rep)+'</small>':'')
+      +(st&&st.estado==='ausente'?'<p class="mta-mut">'+L('Escribinos para coordinar otra entrega.','Message us to arrange another delivery.')+'</p>':'')
+      +(p.pin&&!fin?'<div class="mta-mut">'+L('Decile este código al repartidor:','Tell this code to the courier:')+'</div><div class="mta-pin">'+esc(p.pin)+'</div>':'')
+      +(wa?'<a class="mta-sm" style="display:inline-block;margin-top:6px;text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(L('Hola! Consulto por mi pedido '+(p.n?'#'+p.n:'')+' (seguimiento '+p.tok.slice(0,6)+').','Hi! About my order '+(p.n?'#'+p.n:'')+' (tracking '+p.tok.slice(0,6)+').'))+'">💬 '+L('Consultar por este pedido','Ask about this order')+'</a>':'')+'</div>'; }
+  function pedRefresh(){var P=pedsGet(); if(!P.length||!API.track) return; var r; try{ r=API.track(P.map(function(p){return p.tok;})); }catch(e){ return; }
+    Promise.resolve(r).then(function(L2){ if(!L2) return; var box=$('#mta-peds'); var map={}; L2.forEach(function(x){ if(x&&x.ref) map[x.ref]=x; });
+      var A=pedsGet(); A.forEach(function(p){ if(map[p.tok]) p.st=map[p.tok].estado; }); pedsSet(A);
+      if(box) box.innerHTML=A.map(function(p){return pedHtml(p,map[p.tok]||null);}).join(''); }).catch(function(){}); }
+  function paneCon(){var s=mtSite(), a=s.app||{}, wa=mtWa(), title=s.title||mtBrand().name||'', h='<div class="mta-h">'+L('Hablá con ','Talk to ')+esc(title)+'</div>';
+    var hi=L('Hola! ','Hi! ');
+    (a.btns||[{k:'pedir',ic:'🛒',t:L('Hacer un pedido','Place an order'),msg:''}]).forEach(function(b){
+      if(b.k==='pedir') h+='<button type="button" class="mta-btn" data-mta="menu"><span>'+esc(b.ic)+'</span>'+esc(b.t)+'</button>';
+      else if(wa) h+='<a class="mta-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(b.msg||hi)+'"><span>'+esc(b.ic)+'</span>'+esc(b.t)+'</a>'; });
+    try{ var Rv=evRules(); if(Rv&&Rv.items&&Rv.items.length) h+='<button type="button" class="mta-btn" data-mta="ev"><span>🎉</span>'+L('Armá tu evento','Plan your event')+'</button>'; }catch(e){}
+    if(wa) h+='<a class="mta-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(hi)+'"><span>💬</span>'+L('Escribir por WhatsApp','Message on WhatsApp')+'</a>';
+    if(window.RAVE_CHAT_OPEN&&s.chat) h+='<button type="button" class="mta-btn" data-mta="chat"><span>🗨️</span>'+L('Chatear con el local','Chat with the shop')+'</button>';
+    var CN=(s.canales||[]).filter(function(x){return x.k!=='wa'&&/^(https:|mailto:)/.test(x.url);}); CN.forEach(function(x){ h+='<a class="mta-btn" target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'"><span>'+esc(x.ic)+'</span>'+L('Escribir por ','Message on ')+esc(x.t)+'</a>'; });
+    var cub={instagram:'ig',facebook:'fb',tiktok:'tt',telegram:'tg'};
+    var g='';var tel=a.tel||(wa?'+'+wa:'');
+    if(a.llamar!==false&&tel) g+='<a class="mta-btn" href="tel:'+esc(tel)+'"><span>📞</span>'+L('Llamar','Call')+'</a>';
+    var mp=s.mapUrl||(s.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.address):'');
+    if(a.mapa!==false&&mp) g+='<a class="mta-btn" target="_blank" rel="noopener noreferrer" href="'+esc(mp)+'"><span>📍</span>'+L('Cómo llegar','Directions')+'</a>';
+    if(a.resena!==false&&s.reviewUrl) g+='<a class="mta-btn" target="_blank" rel="noopener noreferrer" href="'+esc(s.reviewUrl)+'"><span>⭐</span>'+L('Dejar reseña','Leave a review')+'</a>';
+    if(a.redes!==false) (s.social||[]).filter(function(x){ return !CN.some(function(c){ return c.k===cub[x.k]; }); }).slice(0,4).forEach(function(x){ g+='<a class="mta-btn" target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'"><span>🔗</span>'+esc(x.label||x.k)+'</a>'; });
+    if(g) h+='<div class="mta-g2">'+g+'</div>';
+    try{ var pz2=RA()&&RA().push?RA().push.estado():null; if(pz2&&pz2.activo) h+='<button type="button" class="mta-btn" data-mta="pushoff"><span>🔕</span>'+L('Desactivar avisos','Turn off notifications')+'</button>'; }catch(e){}
+    if(a.horario||s.address) h+='<div class="mta-c">'+(a.horario?'🕒 '+esc(a.horario)+'<br>':'')+(s.address?'📍 '+esc(s.address):'')+'</div>';
+    return h; }
+  /* V27.32 · «Mi cuenta»: el portal del cliente mayorista guardado en la app (el último enlace que abrió este celular) */
+  function b2bSaved(){ try{ var st=window.parent.localStorage||localStorage; var x=JSON.parse(st.getItem('rave.b2b.portal')||'null'); return x&&x.tok&&/^[zj][A-Za-z0-9_-]{20,}$/.test(x.tok)?x:null; }catch(e){ return null; } }
+  function ctaOn(){ var a=mtSite().app||{}; return !!b2bSaved()||a.rubro==='mayorista'; }
+  function paneCta(){ var x=b2bSaved(), wa=mtWa(), h='<div class="mta-h">'+L('Mi cuenta','My account')+'</div>';
+    if(x){ h+='<div class="mta-c">🧾 '+L('Portal de cliente de ','Customer portal for ')+'<b>'+esc(x.n||'')+'</b><br><small>'+L('Saldo, comprobantes, acopios y tu lista de precios. Datos al ','Balance, invoices and your price list. Data as of ')+esc(new Date(x.t||Date.now()).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</small></div>'
+      +'<button type="button" class="mta-btn" data-mta="b2b"><span>📦</span>'+L('Abrir mi cuenta y hacer un pedido','Open my account and order')+'</button>'
+      +(wa?'<a class="mta-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(L('Hola! ¿Me mandan mi portal de cliente actualizado (saldo y lista de precios)?','Hi! Could you send me my updated customer portal?'))+'"><span>↻</span>'+L('Pedir los datos actualizados','Ask for updated data')+'</a>':'')
+      +'<p class="mta-mut">'+L('Cuando el comercio te manda un enlace nuevo, abrilo una vez y queda guardado acá.','When the shop sends you a new link, open it once and it is saved here.')+'</p>'; }
+    else h+='<div class="mta-c">'+L('Todavía no tenés tu portal de cliente en este celular. Pedíselo al comercio: cuando abras el enlace, queda guardado acá con tu saldo y tu lista de precios.','You do not have your customer portal on this phone yet. Ask the shop for it.')+'</div>'
+      +(wa?'<a class="mta-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent(L('Hola! ¿Me mandan mi portal de cliente (saldo y lista de precios)?','Hi! Could you send me my customer portal?'))+'"><span>💬</span>'+L('Pedir mi portal por WhatsApp','Ask for my portal on WhatsApp')+'</a>':'');
+    return h; }
+  /* V27.32 · «Armá tu evento»: calcula comida y bebida con las reglas y los precios PUBLICADOS (motor del sistema, window.parent.RAVE_EV) */
+  var EVP=null; try{ EVP=window.parent.RAVE_EV; }catch(e){}
+  function evRules(){ try{ return EVP&&EVP.rules(); }catch(e){ return null; } }
+  var EVGR={com:L('Comidas para compartir','Food to share'),sin:L('Bebidas sin alcohol','Soft drinks'),alc:L('Bebidas con alcohol','Alcoholic drinks'),ext:L('Hielo y descartables','Ice and disposables')};
+  var EVI={ad:20,ni:0,veg:0,tacc:0,dur:'5',tipo:'picada',margen:'',sel:null}, EVR=null;
+  function evMoney(v){ return '$ '+Number(v||0).toLocaleString('es-AR',{maximumFractionDigits:2}); }
+  function evCss(){ if($('#ev-css')) return; var st=document.createElement('style'); st.id='ev-css';
+    st.textContent='#ev-full{position:fixed;inset:0;z-index:9998;background:#0f0d0a;color:#f3ead8;overflow:auto;font-family:Inter,Arial,sans-serif}#ev-full .ev-w{max-width:680px;margin:0 auto;padding:16px 16px 120px}'
+     +'#ev-full h2{font:700 1.45rem Poppins,Arial,sans-serif;margin:6px 0 4px;color:#e8c98d}#ev-full .ev-top{display:flex;align-items:center;gap:8px}#ev-full .ev-x{margin-left:auto;background:none;border:1px solid #5a4724;color:#e8c98d;border-radius:10px;min-width:44px;min-height:44px;font-size:1.1rem;cursor:pointer}'
+     +'#ev-full .ev-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ev-full label{display:block;font-size:.85rem;color:#cfc3aa;margin:6px 0 3px}#ev-full input[type=number],#ev-full select{width:100%;box-sizing:border-box;min-height:44px;border-radius:10px;border:1px solid #5a4724;background:#16130f;color:#fff;padding:6px 10px;font-size:1rem}'
+     +'#ev-full fieldset{border:1px solid #3a3020;border-radius:12px;margin:10px 0 0;padding:6px 10px}#ev-full legend{color:#e8c98d;font-weight:700;padding:0 4px}#ev-full .ev-ck{display:flex;gap:8px;align-items:center;min-height:40px;margin:0;font-size:.95rem;color:#f3ead8}#ev-full .ev-ck input{width:20px;height:20px}'
+     +'#ev-full .ev-ln{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid #2c251a;padding:7px 0}#ev-full .ev-ln small{color:#bfb29a}#ev-full .ev-tot{display:flex;justify-content:space-between;font:700 1.2rem Poppins,Arial,sans-serif;margin:10px 0;color:#e8c98d}'
+     +'#ev-full .ev-btn{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;min-height:48px;margin:6px 0;border-radius:12px;border:1px solid #5a4724;background:#1c1812;color:#f3ead8;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none}#ev-full .ev-btn.gold{background:#e8c98d;color:#1a140c;border-color:#e8c98d}#ev-full .ev-btn.wa{background:#128c4a;border-color:#128c4a;color:#fff}'
+     +'#ev-full .ev-av{color:#f0b46a;font-size:.9rem;margin:6px 0}#ev-full .ev-mut{color:#bfb29a;font-size:.85rem}#ev-block .ev-open{min-height:48px}';
+    document.head.appendChild(st); }
+  function evOpts(o,v){ var h=''; for(var k in o){ if(o.hasOwnProperty(k)) h+='<option value="'+esc(k)+'"'+(String(v)===String(k)?' selected':'')+'>'+esc(o[k])+'</option>'; } return h; }
+  function evRead(){ var n=function(id){ var e=$('#'+id); var v=Math.floor(+((e&&e.value)||0)); return v>0&&v<2000?v:0; };
+    EVI={ad:n('evp-ad'),ni:n('evp-ni'),veg:n('evp-vg'),tacc:n('evp-tc'),dur:($('#evp-du')||{}).value||'5',tipo:($('#evp-tp')||{}).value||'picada',margen:($('#evp-mg')||{}).value||'',sel:Array.prototype.slice.call(document.querySelectorAll('#ev-full .evp-s:checked')).map(function(x){return x.value;})}; }
+  function evResHtml(){ var r=EVR; if(!r) return ''; var h=(r.avisos||[]).map(function(a){return '<p class="ev-av">⚠️ '+esc(a)+'</p>';}).join('');
+    if(!r.lines.length) return h;
+    h+=r.lines.map(function(l){ return '<div class="ev-ln"><div><b>'+esc(String(l.qty).replace('.',','))+(l.unidad?' '+esc(l.unidad):'')+' × '+esc(l.nom)+'</b><br><small>'+esc(l.cat)+(l.agot?' · '+L('sin stock por ahora','out of stock'):'')+'</small></div><div style="white-space:nowrap">'+(l.agot?'—':evMoney(l.sub))+'</div></div>'; }).join('');
+    h+='<div class="ev-tot"><span>'+L('Total estimado','Estimated total')+'</span><span>'+evMoney(r.total)+'</span></div>'
+      +'<button type="button" class="ev-btn gold" data-ev="cart">🛒 '+L('Agregar al pedido','Add to my order')+'</button>'
+      +(mtWa()?'<button type="button" class="ev-btn wa" data-ev="wa">💬 '+L('Enviar por WhatsApp','Send on WhatsApp')+'</button>':'')
+      +'<button type="button" class="ev-btn" data-ev="pdf">🖨️ '+L('Imprimir o guardar PDF','Print or save PDF')+'</button>'
+      +'<p class="ev-mut">'+L('Cantidades y precios estimados, redondeados a unidades de venta. El comercio confirma el pedido.','Estimated quantities and prices. The shop confirms the order.')+'</p>';
+    return h; }
+  function evCalcNow(){ evRead(); try{ EVR=EVP.calc(EVI); }catch(e){ EVR={lines:[],total:0,avisos:[L('No se pudo calcular.','Could not calculate.')]}; } var b=$('#evp-res'); if(b) b.innerHTML=evResHtml(); }
+  function evRes(){ var p=EVR&&EVR.personas||{}; return (p.ad||0)+L(' adultos',' adults')+(p.ni?L(' y ',' and ')+p.ni+L(' niños',' kids'):'')+(p.veg?' · '+p.veg+L(' vegetarianos',' vegetarian'):'')+(p.tacc?' · '+p.tacc+L(' sin TACC',' gluten-free'):''); }
+  function evOpen(){ var R=evRules(); if(!R||!R.items||!R.items.length) return; evCss(); var o=$('#ev-full'); if(o) o.remove();
+    if(!EVI.sel) EVI.sel=R.items.map(function(x){return x.k;});
+    var by={}; R.items.forEach(function(x){ (by[x.g]=by[x.g]||[]).push(x); });
+    var cats=''; ['com','sin','alc','ext'].forEach(function(g){ if(!by[g]) return; var seen={}; cats+='<fieldset><legend>'+esc(EVGR[g])+'</legend>'+by[g].map(function(x){ return '<label class="ev-ck"><input type="checkbox" class="evp-s" value="'+esc(x.k)+'"'+(EVI.sel.indexOf(x.k)>=0?' checked':'')+'> '+esc(x.cat)+'</label>'; }).join('')+'</fieldset>'; });
+    o=document.createElement('div'); o.id='ev-full'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',L('Armá tu evento','Plan your event'));
+    o.innerHTML='<div class="ev-w"><div class="ev-top"><h2>🎉 '+L('Armá tu evento','Plan your event')+'</h2><button type="button" class="ev-x" data-ev="x" aria-label="'+L('Cerrar','Close')+'">✕</button></div>'
+      +'<p class="ev-mut">'+L('Decinos cuántos son y qué querés: te sugerimos cantidades y el presupuesto con nuestros precios.','Tell us how many and what you want: we suggest quantities and a quote.')+'</p>'
+      +'<div class="ev-g"><div><label for="evp-ad">'+L('Adultos','Adults')+'</label><input id="evp-ad" type="number" min="0" inputmode="numeric" value="'+EVI.ad+'"></div><div><label for="evp-ni">'+L('Niños','Kids')+'</label><input id="evp-ni" type="number" min="0" inputmode="numeric" value="'+EVI.ni+'"></div>'
+      +'<div><label for="evp-vg">'+L('Vegetarianos','Vegetarian')+'</label><input id="evp-vg" type="number" min="0" inputmode="numeric" value="'+EVI.veg+'"></div><div><label for="evp-tc">'+L('Sin TACC','Gluten-free')+'</label><input id="evp-tc" type="number" min="0" inputmode="numeric" value="'+EVI.tacc+'"></div>'
+      +'<div><label for="evp-tp">'+L('Tipo de evento','Event type')+'</label><select id="evp-tp">'+evOpts({picada:L('Picada o lunch','Snacks'),comida:L('Reunión con comida','Main meal'),fiesta:L('Fiesta o nocturno','Party')},EVI.tipo)+'</select></div>'
+      +'<div><label for="evp-du">'+L('Duración','Duration')+'</label><select id="evp-du">'+evOpts({3:L('Hasta 3 h','Up to 3 h'),5:L('De 3 a 5 h','3 to 5 h'),6:L('6 h o más','6 h or more')},EVI.dur)+'</select></div></div>'
+      +'<label for="evp-mg">'+L('Margen de seguridad','Safety margin')+'</label><select id="evp-mg">'+evOpts({'':L('Recomendado','Recommended')+' ('+(+R.margen||0)+' %)',0:'0 %',10:'10 %',15:'15 %'},EVI.margen)+'</select>'
+      +cats+'<div id="evp-res" aria-live="polite" style="margin-top:10px"></div></div>';
+    document.body.appendChild(o); document.documentElement.style.overflow='hidden';
+    o.addEventListener('input',function(e){ if(e.target.matches('input[type=number]')) evCalcNow(); });
+    o.addEventListener('change',function(e){ if(e.target.matches('select,.evp-s')) evCalcNow(); });
+    o.addEventListener('click',function(e){ var b=e.target.closest('[data-ev]'); if(!b) return; var k=b.getAttribute('data-ev');
+      if(k==='x'){ evClose(); return; }
+      if(!EVR||!EVR.lines.length) return;
+      if(k==='cart'){ var L2=EVR.lines.filter(function(l){ return !l.agot&&!l.unidad; }).map(function(l){ return {id:l.pid,name:l.nom,price:l.precio,qty:Math.ceil(l.qty)}; });
+        var n=window.RAVE_CART&&window.RAVE_CART.addMany?window.RAVE_CART.addMany(L2):0; var sk=EVR.lines.filter(function(l){ return !l.agot&&l.unidad; }).length;
+        evClose(); try{ if(typeof toast==='function') toast(n+L(' productos agregados al pedido',' items added')+(sk?L(' (los que van por kilo o litro coordinalos por WhatsApp)',''):'')); }catch(x){} return; }
+      if(k==='wa'){ var msg=L('Hola! Quiero cotizar un evento: ','Hi! I want a quote for an event: ')+evRes()+'.\n'+EVR.lines.map(function(l){ return '• '+String(l.qty).replace('.',',')+(l.unidad?' '+l.unidad:'')+' × '+l.nom+(l.agot?' ('+L('sin stock','out of stock')+')':''); }).join('\n')+'\n'+L('Total estimado: ','Estimated total: ')+evMoney(EVR.total);
+        window.open('https://wa.me/'+mtWa()+'?text='+encodeURIComponent(msg),'_blank','noopener'); return; }
+      if(k==='pdf'){ try{ EVP.print({lines:EVR.lines,total:EVR.total,res:evRes()},document); }catch(x){} } });
+    evCalcNow(); var f=$('#evp-ad'); if(f) f.focus(); }
+  function evClose(){ var o=$('#ev-full'); if(o) o.remove(); document.documentElement.style.overflow=''; }
+  window.RAVE_EV_OPEN=evOpen;
+  (function(){ var R=evRules(); if(!R||!R.items||!R.items.length) return; var ref=$('#coupons-block'); if(!ref||$('#ev-block')) return;
+    var d=document.createElement('div'); d.className='club-block'; d.id='ev-block';
+    d.innerHTML='<h2>🎉 '+L('Armá tu evento','Plan your event')+'</h2><p class="club-sub">'+L('Cumpleaños, juntadas o fiestas: calculá cuánta comida y bebida necesitás y mirá el presupuesto al instante.','Birthdays or parties: calculate how much food and drinks you need, with an instant quote.')+'</p><button type="button" class="club-btn ev-open">'+L('Calcular mi evento','Plan my event')+'</button>';
+    ref.parentNode.insertBefore(d,ref); d.querySelector('.ev-open').addEventListener('click',evOpen); })();
+  function mtAppify(o,id,c){ appStyle(); var w=o.querySelector('.mt-w'); if(!w) return; var top=w.querySelector('.mt-top');
+    var p0=document.createElement('div'); p0.className='mt-pane'; p0.setAttribute('data-p','card');
+    Array.prototype.slice.call(w.children).forEach(function(ch){ if(ch!==top) p0.appendChild(ch); }); w.appendChild(p0);
+    var ra=RA(), inst='';
+    try{ if(ra&&ra.can()&&!ra.installed()&&localStorage.getItem('rave.mta.noinst')!=='1') inst='<div class="mta-inst"><span style="font-size:1.4rem">📲</span><b>'+L('Instalá la app del Club en tu celular','Install the Club app on your phone')+'</b><button type="button" data-mta="inst">'+L('Instalar','Install')+'</button><button type="button" class="x" data-mta="noinst" aria-label="'+L('Ahora no','Not now')+'">✕</button></div>'; }catch(e){}
+    if(inst) top.insertAdjacentHTML('afterend',inst);
+    /* V26.73 · aviso amable ANTES del permiso del navegador (notificaciones push) */
+    var pz=null; try{ pz=ra&&ra.push?ra.push.estado():null; }catch(e){}
+    try{ if(pz&&pz.on&&!pz.activo&&pz.perm!=='denied'&&(pz.sup||pz.iosNeedsInstall)&&localStorage.getItem('rave.mta.nopush')!=='1'){
+      var pc='<div class="mta-inst mta-push" role="region" aria-label="'+L('Avisos','Notifications')+'"><span style="font-size:1.4rem" aria-hidden="true">🔔</span><b>'+esc(pz.t||L('¿Te avisamos de las promos?','Get our deals?'))+'<br><small style="font-weight:400;color:#bfb29a">'+esc(pz.iosNeedsInstall?L('En iPhone, primero instalá la app (Compartir → Agregar a inicio) y abrila desde el ícono.','On iPhone, install the app first (Share → Add to Home Screen).'):(pz.b||''))+'</small></b>'
+        +(pz.iosNeedsInstall?'':'<button type="button" data-mta="push">'+L('Activar','Turn on')+'</button>')+'<button type="button" class="x" data-mta="nopush" aria-label="'+L('Ahora no','Not now')+'">✕</button></div>';
+      (o.querySelector('.mta-inst')||top).insertAdjacentHTML('afterend',pc); } }catch(e){}
+    [['ben',paneBen(id,c)],['ped',panePed()]].concat(ctaOn()?[['cta',paneCta()]]:[]).concat([['con',paneCon()]]).forEach(function(x){ var d=document.createElement('div'); d.className='mt-pane'; d.setAttribute('data-p',x[0]); d.innerHTML=x[1]; w.appendChild(d); });
+    var nav=document.createElement('nav'); nav.className='mta-nav'; nav.setAttribute('role','tablist'); nav.setAttribute('aria-label',L('Secciones de la app','App sections'));
+    nav.innerHTML=[['card','⭐',L('Tarjeta','Card')],['ben','🎁',L('Beneficios','Benefits')],['ped','📦',L('Pedidos','Orders')]].concat(ctaOn()?[['cta','🧾',L('Mi cuenta','Account')]]:[]).concat([['con','💬',L('Contacto','Contact')]]).map(function(t){return '<button type="button" role="tab" data-mtab="'+t[0]+'" aria-selected="false"><span aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>';}).join('');
+    o.appendChild(nav); mtShow(o);
+    o.addEventListener('click',function(ev){ var t=ev.target.closest('[data-mtab]'); if(t){ mtTab=t.getAttribute('data-mtab'); mtShow(o); o.scrollTop=0; return; }
+      var b=ev.target.closest('[data-mta]'); if(!b) return; var k=b.getAttribute('data-mta');
+      if(k==='menu'){ mtClose(); } else if(k==='ev'){ mtClose(); setTimeout(evOpen,50); } else if(k==='b2b'){ var bx=b2bSaved(); if(bx){ try{ window.parent.location.hash='#b2b='+bx.tok; }catch(e){} } } else if(k==='refresh'){ pedRefresh(); } else if(k==='chat'){ mtClose(); try{window.RAVE_CHAT_OPEN();}catch(e){} }
+      else if(k==='inst'){ try{ Promise.resolve(RA().install()).then(function(){ var x=o.querySelector('.mta-inst'); if(x&&RA().installed()) x.remove(); }); }catch(e){} }
+      else if(k==='push'){ if(b.disabled) return; var pb=o.querySelector('.mta-push'); b.disabled=true; Promise.resolve(RA().push.activar()).then(function(){ if(pb) pb.innerHTML='<span style="font-size:1.4rem">✅</span><b>'+L('Avisos activados. Los podés desactivar en Contacto.','Notifications on. You can turn them off in Contact.')+'</b>'; }).catch(function(er){ b.disabled=false; if(pb){ var sm=pb.querySelector('small'); if(sm) sm.textContent=String(er&&er.message||er).slice(0,160); } }); }
+      else if(k==='nopush'){ try{localStorage.setItem('rave.mta.nopush','1');}catch(e){} var x2=o.querySelector('.mta-push'); if(x2) x2.remove(); }
+      else if(k==='pushoff'){ Promise.resolve(RA().push.desactivar()).then(function(){ b.outerHTML='<p class="mta-mut">'+L('Avisos desactivados: se borró tu suscripción.','Notifications off: your subscription was deleted.')+'</p>'; }); }
+      else if(k==='noinst'){ try{localStorage.setItem('rave.mta.noinst','1');}catch(e){} var x=o.querySelector('.mta-inst'); if(x) x.remove(); } });
+    var hb=$('#mt-home'); if(hb&&ra&&ra.can()) hb.addEventListener('click',function(e){ e.stopImmediatePropagation(); try{RA().install();}catch(x){} },true); }
+  function mtShow(o){ o.querySelectorAll('.mt-pane').forEach(function(p){ p.hidden=p.getAttribute('data-p')!==mtTab; }); o.querySelectorAll('[data-mtab]').forEach(function(b){ b.setAttribute('aria-selected',String(b.getAttribute('data-mtab')===mtTab)); });
+    clearInterval(mtPedT); if(mtTab==='ped'){ pedRefresh(); mtPedT=setInterval(function(){ if(!$('#mt-full')||mtTab!=='ped'){clearInterval(mtPedT);return;} pedRefresh(); },20000); } }
+  window.RAVE_OPEN_APP=function(tab){ mtTab=tab||'card'; mtOpen(); };
+  try{ var hq=window.parent.location.hash; if(/^#mitarjeta\/(ben|ped|con|cta)$/.test(hq)){ mtTab=hq.split('/')[1]; } }catch(e){}
   window.RAVE_OPEN_MYCARD=mtOpen;
-  try{ if(window.parent.location.hash==='#mitarjeta') setTimeout(mtOpen,60); }catch(e){}
+  /* V27.15 · enlace de seguimiento (WhatsApp o QR del pedido): #seg/<referencia>/<número> agrega el pedido a «Mis pedidos» y lo abre */
+  try{ var mS=/^#seg\/([A-Za-z0-9_-]{16,40})(?:\/([A-Za-z0-9-]{1,20}))?$/.exec(window.parent.location.hash||''); if(mS){ var A0=pedsGet().filter(function(x){return x.tok!==mS[1];}); A0.unshift({tok:mS[1],n:mS[2]||'',ts:Date.now(),st:'confirmado'}); pedsSet(A0); mtTab='ped'; setTimeout(mtOpen,120); } }catch(e){}
+  try{ if(/^#mitarjeta(\/|$)/.test(window.parent.location.hash)) setTimeout(mtOpen,60); }catch(e){}
   window.RAVE_CARD_REFRESH=function(){renderCard();renderCoupons();if($('#mt-full'))mtOpen(true);};
   var rb=$('#loy-recover');
   if(rb) rb.addEventListener('click',function(){
@@ -394,6 +564,9 @@
   /* si el panel cambia datos (cupones, sellos) el menú se redibuja */
   window.RAVE_PUB_REFRESH=function(){renderCoupons();renderCard();renderLegal();try{if(window.RAVE_SHIP_REFRESH)window.RAVE_SHIP_REFRESH();}catch(e){}};
 
+  /* V26.79 · el chat no deja enviar datos de tarjeta (Luhn), CVV ni PIN */
+  function rvCardIn(t){t=String(t||'');var m=t.match(/(?:\d[ \-.]?){12,18}\d/g)||[];for(var i=0;i<m.length;i++){var d=m[i].replace(/\D/g,'');if(d.length<13||d.length>19||/^(\d)\1+$/.test(d))continue;var s=0,alt=false;for(var j=d.length-1;j>=0;j--){var n=+d[j];if(alt){n*=2;if(n>9)n-=9;}s+=n;alt=!alt;}if(s%10===0)return true;}
+   return /\b(cvv2?|cvc2?|c[oó]digo de seguridad)\b\s*(es|:|=|-)?\s*\d{3,4}\b/i.test(t)||/\b(pin)\b\s*(es|:|=|-)?\s*\d{4,6}\b/i.test(t);}
   /* --- V26.60 · chat «Escribinos» (CRM): el celular guarda su chat; en la nube viaja cifrado de punta a punta --- */
   (function(){
     if(typeof API.chatOn!=='function') return;
@@ -431,11 +604,67 @@
       var n=e.target.closest('[data-np]');if(n&&API.chatNps){API.chatNps(+n.dataset.np).then(function(r){if(r&&r.ok)paint(true);else toast((r&&r.msg)||L('No se pudo enviar.','Could not send.'));});}});
     box.addEventListener('keydown',function(e){if(e.key==='Escape'){show(false);fab.focus();}});
     box.addEventListener('submit',function(e){e.preventDefault();var ta=box.querySelector('#rv-ct'),er=box.querySelector('.err'),b=box.querySelector('.snd');var n=box.querySelector('#rv-cn'),w=box.querySelector('#rv-cw');
+      if(rvCardIn(ta.value)){er.textContent=L('Por tu seguridad no envíes números de tarjeta, códigos de seguridad ni claves por chat. Para pagar usá el link oficial o pagá en el local.','For your safety, do not send card numbers, security codes or PINs by chat.');return;}
       b.disabled=true;er.textContent='';API.chatSend(ta.value,n?n.value:'',w?w.value:'').then(function(r){b.disabled=false;if(!r||!r.ok){er.textContent=(r&&r.msg)||L('No se pudo enviar.','Could not send.');return;}ta.value='';paint();}).catch(function(){b.disabled=false;er.textContent=L('No se pudo enviar.','Could not send.');});});
     fab.addEventListener('click',function(){show(true);});
     function tick(){var on=API.chatOn();fab.querySelector('.t').textContent=L('Escribinos','Chat');if(!open)fab.style.display=on?'flex':'none';if(!on&&open)show(false);
       var cb=document.getElementById('cart-bar');var lift=cb&&getComputedStyle(cb).display!=='none';fab.style.bottom=lift?'150px':'76px';}
     tick();setInterval(tick,1500);if(API.chatState()){poll();timer=setInterval(poll,60000);}
     window.RAVE_CHAT_OPEN=function(){show(true);};
+  })();
+  /* ===== V26.69 · ENVÍO A DOMICILIO CON SEGUIMIENTO (canal digital del reparto) =====
+     Si el comercio activó el reparto para el menú: el cliente elige «Envío a domicilio», su zona, deja sus datos y la forma de pago.
+     El pedido va CIFRADO al sistema del local (no por WhatsApp), recibe su código de entrega y lo sigue en la app (pestaña Pedidos).
+     Los precios los pone el sistema del local al recibirlo. */
+  (function(){
+    var panel=$('#cart-panel'), totalRow=panel&&panel.querySelector('.cp-total-row'); if(!panel||!totalRow) return;
+    var box=document.createElement('div'); box.id='rep-box'; box.hidden=true; panel.insertBefore(box,totalRow);
+    var R={on:false,f:{},z:'',pago:'efectivo',ll:null,busy:false};
+    function rc(){ try{ var s=API.site(); return s&&s.rep&&s.rep.on?s.rep:null; }catch(e){ return null; } }
+    function sub(){ var t=$('#cp-total-val'); if(!t) return 0; return parseInt(String(t.textContent).replace(/[^\d,]/g,'').split(',')[0]||'0',10)||0; }
+    function e2(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(ch){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];}); }
+    function fi(id,lb,mx,tp){ return '<label for="'+id+'">'+lb+'</label><input id="'+id+'" maxlength="'+mx+'" '+(tp?'inputmode="'+tp+'"':'')+' autocomplete="off" value="'+e2(R.f[id]||'')+'">'; }
+    function keep(){ box.querySelectorAll('input[id^=rp-]').forEach(function(i){ if(i.type!=='radio'&&i.type!=='checkbox') R.f[i.id]=i.value; }); var z=$('#rp-z'); if(z) R.z=z.value; }
+    function zona(c){ for(var i=0;i<c.zonas.length;i++) if(c.zonas[i].id===R.z) return c.zonas[i]; return null; }
+    function render(){ var c=rc(); var sb=$('#ship-box'); if(!c){ box.hidden=true; box.innerHTML=''; if(sb) sb.style.display=''; return; }
+      if(!R.z&&c.zonas.length===1) R.z=c.zonas[0].id;
+      var h='<h4 class="sh-h">🛵 '+L('Envío a domicilio','Home delivery')+'</h4><label class="sh-opt"><input type="checkbox" id="rp-on" '+(R.on?'checked':'')+'> '+L('Quiero que me lo lleven (con seguimiento en vivo)','Deliver it to me (live tracking)')+'</label>';
+      if(R.on){ var z=zona(c), s=sub();
+        h+='<label for="rp-z">'+L('Zona','Area')+'</label><select id="rp-z"><option value="">'+L('Elegí tu zona','Choose your area')+'</option>'+c.zonas.map(function(x){return '<option value="'+e2(x.id)+'" '+(R.z===x.id?'selected':'')+'>'+e2(x.nombre)+' · '+(x.tarifa?money(x.tarifa):L('sin costo','free'))+(x.eta?' · '+e2(x.eta):'')+'</option>';}).join('')+'</select>'
+          +fi('rp-nm',L('Nombre de quien recibe','Recipient name'),60)+fi('rp-tl',L('Teléfono / WhatsApp','Phone / WhatsApp'),24,'tel')+fi('rp-dr',L('Calle y número','Street and number'),90)+fi('rp-lc',L('Barrio','Neighbourhood'),60)+fi('rp-rf',L('Referencias (piso, timbre, entre calles)','Notes (floor, bell, cross streets)'),120)
+          +'<button type="button" class="sh-loc" id="rp-gps">📍 '+(R.ll?L('Ubicación compartida ✓','Location shared ✓'):L('Compartir mi ubicación (ayuda al repartidor)','Share my location (helps the courier)'))+'</button>'
+          +'<div class="sh-opts" role="radiogroup" aria-label="'+L('Forma de pago','Payment')+'"><label class="sh-opt"><input type="radio" name="rp-pg" value="efectivo" '+(R.pago==='efectivo'?'checked':'')+'> 💵 '+L('Efectivo al recibir','Cash on delivery')+'</label><label class="sh-opt"><input type="radio" name="rp-pg" value="digital" '+(R.pago==='digital'?'checked':'')+'> 📱 '+L('QR o transferencia al recibir','QR or transfer on delivery')+'</label></div>'
+          +(R.pago==='efectivo'?fi('rp-ab',L('¿Con cuánto pagás? (para llevarte el vuelto)','How much will you pay with? (for change)'),10,'numeric'):(c.alias?'<p class="sh-n">'+L('Alias: ','Alias: ')+'<b>'+e2(c.alias)+'</b></p>':''))
+          +'<div class="sh-sum" id="rp-sum" role="status" aria-live="polite">'+(z?'<b>'+L('Envío','Delivery')+':</b> '+(z.tarifa?money(z.tarifa):L('sin costo','free'))+(z.eta?' · '+e2(z.eta):'')+'<br><b>'+L('Total estimado','Estimated total')+':</b> '+money(s+(z.tarifa||0))+(z.minimo&&s<z.minimo?'<br><span class="sh-err">'+L('Compra mínima para esta zona: ','Minimum purchase for this area: ')+money(z.minimo)+'</span>':''):'')+'</div>'
+          +'<div class="sh-err" id="rp-err" role="alert" hidden></div><p class="sh-n">'+L('Tu pedido y tus datos viajan cifrados al local. Te damos un código para el repartidor y lo seguís en «Mi tarjeta» → Pedidos.','Your order and details are sent encrypted to the shop. You get a code for the courier and can track it in “My card” → Orders.')+'</p>'; }
+      box.innerHTML=h; box.hidden=false; if(sb) sb.style.display=R.on?'none':''; bind(); var bt=$('#btn-send'); if(bt){ if(!bt.dataset.t0) bt.dataset.t0=bt.textContent; bt.textContent=R.on?L('Enviar pedido con envío','Send delivery order'):bt.dataset.t0; } }
+    function bind(){ var o=$('#rp-on'); if(o) o.addEventListener('change',function(){ keep(); R.on=o.checked; render(); });
+      var z=$('#rp-z'); if(z) z.addEventListener('change',function(){ keep(); render(); });
+      box.querySelectorAll('input[name=rp-pg]').forEach(function(r){ r.addEventListener('change',function(){ keep(); R.pago=r.value; render(); }); });
+      box.querySelectorAll('input[id^=rp-]').forEach(function(i){ if(i.type!=='radio'&&i.type!=='checkbox') i.addEventListener('input',function(){ R.f[i.id]=i.value; }); });
+      var g=$('#rp-gps'); if(g) g.addEventListener('click',function(){ if(!navigator.geolocation){ toast(L('Tu celular no comparte la ubicación.','Location is not available.')); return; } g.textContent=L('Buscando tu ubicación…','Finding your location…');
+        navigator.geolocation.getCurrentPosition(function(p){ keep(); R.ll={lat:Math.round(p.coords.latitude*1e6)/1e6,lng:Math.round(p.coords.longitude*1e6)/1e6}; render(); },function(){ keep(); toast(L('No se pudo tomar la ubicación: escribí bien la dirección.','Could not get your location.')); render(); },{enableHighAccuracy:true,timeout:10000}); }); }
+    function err(m){ var e=$('#rp-err'); if(e){ e.textContent=m; e.hidden=false; e.scrollIntoView&&e.scrollIntoView({block:'nearest'}); } return true; }
+    window.RAVE_SEND_HOOK=function(msg,total,items){ var c=rc(); if(!c||!R.on) return false; if(R.busy) return true; keep();
+      var z=zona(c); if(!z) return err(L('Elegí tu zona.','Choose your area.'));
+      if(z.minimo&&total<z.minimo) return err(L('La compra mínima para tu zona es ','Minimum purchase for your area is ')+money(z.minimo)+'.');
+      var f=R.f; if(String(f['rp-nm']||'').trim().length<2) return err(L('Escribí el nombre de quien recibe.','Enter the recipient name.'));
+      if(!/^[\d\s+()-]{6,24}$/.test(String(f['rp-tl']||'').trim())) return err(L('Escribí un teléfono válido.','Enter a valid phone.'));
+      if(String(f['rp-dr']||'').trim().length<4&&!R.ll) return err(L('Escribí la calle y el número (o compartí tu ubicación).','Enter street and number (or share your location).'));
+      var it=items.filter(function(x){return x.price!==null&&x.qty>0;}).map(function(x){return {id:x.id,q:x.qty};}); if(!it.length) return err(L('Tu pedido está vacío.','Your order is empty.'));
+      var ab=String(f['rp-ab']||'').replace(/[^\d]/g,''); var ped={nombre:String(f['rp-nm']).trim(),tel:String(f['rp-tl']).trim(),dir:String(f['rp-dr']||'').trim(),loc:String(f['rp-lc']||'').trim(),ref:String(f['rp-rf']||'').trim(),lat:R.ll?R.ll.lat:null,lng:R.ll?R.ll.lng:null,zona:z.id,items:it,pago:R.pago,abona:ab?+ab:0,cupon:''};
+      if(R.pago==='efectivo'&&ped.abona&&ped.abona<total+(z.tarifa||0)) return err(L('El importe con el que pagás es menor al total.','The amount is lower than the total.'));
+      R.busy=true; var bt=$('#btn-send'); if(bt) bt.disabled=true; var e=$('#rp-err'); if(e) e.hidden=true;
+      Promise.resolve(API.repOrder?API.repOrder(ped):{ok:false}).then(function(r){ R.busy=false; if(bt) bt.disabled=false;
+        if(!r||!r.ok){ err((r&&r.msg)||L('No pudimos enviar el pedido. Probá de nuevo o pedí por WhatsApp.','We could not send the order.')); return; }
+        window.RAVE_PED_ADD({tok:r.tok,pin:r.pin,n:r.n||'',ts:Date.now(),total:total+(z.tarifa||0),st:'recibido'});
+        var cl=$('#btn-clear'); if(cl) cl.click(); R.on=false; R.ll=null; render();
+        var cp=$('#cart-overlay'); if(cp) cp.style.display='none';
+        try{ window.RAVE_OPEN_APP('ped'); }catch(x){}
+        toast(L('¡Pedido enviado! Tu código de entrega es ','Order sent! Your delivery code is ')+r.pin); }).catch(function(){ R.busy=false; if(bt) bt.disabled=false; err(L('No pudimos enviar el pedido (¿hay internet?).','Could not send the order.')); });
+      return true; };
+    var tv=$('#cp-total-val'); if(tv&&window.MutationObserver) new MutationObserver(function(){ if(R.on){ keep(); var s=$('#rp-sum'); if(s) render(); } }).observe(tv,{childList:true,characterData:true,subtree:true});
+    var cb=$('#cart-bar'); if(cb) cb.addEventListener('click',function(){ setTimeout(render,0); });
+    window.RAVE_REP_REFRESH=render; render();
   })();
 })();

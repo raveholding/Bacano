@@ -1,6 +1,6 @@
 # Bacano · Show Room · Barber Shop · Sistema VB (demo)
 
-Demo de evaluación del **Sistema Vincular Business V26.65** (la misma base que Almacén RAVE, esqueleto V27.2) con la **capa de barbería** de Bacano (Salta Capital, sucursales Centro y Norte).
+Demo de evaluación del **Sistema Vincular Business V27.57** (la misma base que Almacén RAVE, con todo su rediseño) con la **capa de barbería** de Bacano (Salta Capital, sucursales Centro y Norte).
 Un solo archivo (`index.html`): página pública adelante y panel del equipo en `#acceso`.
 
 **Demo en línea:** https://raveholding.github.io/Bacano/
@@ -27,6 +27,18 @@ La demo anterior era una aplicación aparte. Ahora corre **sobre el Sistema VB c
 - **Club Bacano completo:** sellos (cada visita cobrada suma uno, 10 = corte gratis; los productos no suman), niveles por consumo, cumpleaños, monedero, gift cards, cupones (BACANO10, VUELVE15, CUMPLE20) y la membresía **Bacano Pass**.
 - **Recursos Humanos:** legajos de los 11 integrantes, fichaje por PIN, QR, NFC y geocerca, turnos de lunes a sábado (domingo cerrado), licencias con aprobación, documentos, reclutamiento, portal del empleado.
 - **Atención al cliente** (CRM), **compras y proveedores** con cuenta corriente, presupuestos, mermas, importar/exportar y auditoría encadenada.
+
+
+## V27.57 · Sistema nuevo adaptado a la barbería (01/12/2026)
+Bacano pasó del núcleo V26.65 al **núcleo actual del Sistema VB (V27.57)**, el mismo de Almacén RAVE, y se le volvió a aplicar la capa de barbería. Se ven todas las mejoras de diseño y funciones de las últimas versiones:
+- Diseño profesional en todas las pantallas: barra de pestañas abajo en el celular, **Launch pad**, Inicio más corto, tablas que pasan a tarjetas en el celular, ayudas largas plegadas, Caja con pasos y botones grandes, sin notas técnicas ni «[VERIFICAR]».
+- Finanzas y contabilidad, Atención al cliente, asistente, precios y etiquetas, compras, RR. HH. y el resto de lo nuevo del núcleo. Reparto y Hoja de ruta quedan como módulos opcionales (apagados).
+- Sin notificaciones push ni portero/seguridad (no forman parte de las demos).
+- App instalable (PWA) con la marca de Bacano.
+- Portada pública: el menú superior baja a cada sección y el logo abre el acceso del equipo (doble clic/toque, o 5 toques en 3 s).
+- **Más de una sucursal es opcional**: en *Cajas y sucursales* hay un interruptor «¿Más de una sucursal?». Con «una sola» desaparecen los selectores y comparativas de sucursal y la sección de sucursales de la portada.
+
+**Recompilar:** `cd fuente && IV=1 python3 build.py barber ../index.html` (genera también `sw.js`, los manifiestos y los íconos; necesita Python con Pillow y Node). La capa de barbería está en `fuente/capa-barberia/` (`patch_bc.py` la aplica sobre el código del núcleo).
 
 ## Lo propio de la barbería (sección «Barbería»)
 - **Hoy en el local:** las sillas en vivo (atendiendo, libre, próximo turno), **Llegó → Empezar → Cobrar** y la **cola de espera** para clientes sin turno.

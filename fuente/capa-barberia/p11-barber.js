@@ -34,8 +34,12 @@ const bcCan=p=>!!user&&can(p);
 const bcActor=()=>user?user.name:'Sistema';
 
 /* ---------- datos de ejemplo de Bacano ---------- */
-const BC_BR=[{id:'centro',name:'Bacano Centro',short:'Centro',zona:'Microcentro',dir:'Balcarce 480, Salta Capital',tel:'+54 9 387 421-5480',wa:'5493874215480',hor:'Lunes a sábado de 10 a 21 h',sillas:6,color:'#d3263a',branch:'bcb-centro',reg:'bcr-centro',caja:1},
+const BC_ALL=[{id:'centro',name:'Bacano Centro',short:'Centro',zona:'Microcentro',dir:'Balcarce 480, Salta Capital',tel:'+54 9 387 421-5480',wa:'5493874215480',hor:'Lunes a sábado de 10 a 21 h',sillas:6,color:'#d3263a',branch:'bcb-centro',reg:'bcr-centro',caja:1},
  {id:'norte',name:'Bacano Norte',short:'Norte',zona:'Zona Norte',dir:'Av. Bolivia 3150, Salta Capital',tel:'+54 9 387 439-3150',wa:'5493874393150',hor:'Lunes a sábado de 10 a 21 h',sillas:5,color:'#3b63d6',branch:'bcb-norte',reg:'bcr-norte',caja:2}];
+/* V27.51 · una o varias sucursales (opcional): con «una sola» se usa sólo la primera y se esconden los selectores de sucursal */
+const BC_BR=BC_ALL.slice();
+function bcMulti(){try{return !(S&&S.bc&&S.bc.br&&S.bc.br.multi===false);}catch(e){return true;}}
+function bcApplyMulti(){const w=bcMulti()?BC_ALL:BC_ALL.slice(0,1);if(BC_BR.length===w.length)return;BC_BR.length=0;w.forEach(b=>BC_BR.push(b));}
 const bcBr=id=>BC_BR.find(b=>b.id===id)||null;
 const bcBrOfBranch=bid=>BC_BR.find(b=>b.branch===bid)||null;
 /* [id empleado, nombre, apodo, sucursal, modelo, % comisión, alquiler mensual ($), habilidad, color, especialidad, desde] */
@@ -208,10 +212,10 @@ const bcSvcTot=ids=>(ids||[]).reduce((a,id)=>a+((prod(id)||{}).price||0),0);
 const bcSvcDur=ids=>(ids||[]).reduce((a,id)=>a+(((prod(id)||{}).svc||{}).dur||0),0)||30;
 /* sucursal del usuario y del equipo */
 const bcUserBr=()=>user&&user.bcBr?user.bcBr:'';
-function bcViewBr(){const u=bcUserBr();if(u)return u;const D=G();return D.br.view||'';}
+function bcViewBr(){bcApplyMulti();const u=bcUserBr();if(u)return u;if(!bcMulti())return BC_BR[0]?BC_BR[0].id:'';const D=G();return D.br.view||'';}
 function bcEquipoBr(){const r=(S.registers||[]).find(x=>x.id===S.tenant.regId);const b=r?bcBrOfBranch(r.branchId):null;return b?b.id:'centro';}
 function bcSetEquipo(br){const b=bcBr(br);if(!b)return;S.tenant.caja=b.caja;S.tenant.regId=b.reg;}
-const bcBrTabs=(cur,act)=>bcUserBr()?`<span class="bc-brpill" style="--c:${bcBr(bcUserBr()).color}">${ico('sucur')} ${esc(bcBr(bcUserBr()).name)}</span>`
+const bcBrTabs=(cur,act)=>!bcMulti()?'':bcUserBr()?`<span class="bc-brpill" style="--c:${bcBr(bcUserBr()).color}">${ico('sucur')} ${esc(bcBr(bcUserBr()).name)}</span>`
  :`<div class="ux-tabs" role="tablist" aria-label="Sucursal">${[['','Las dos sucursales']].concat(BC_BR.map(b=>[b.id,b.name])).map(([k,l])=>`<a role="tab" tabindex="0" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="${act||'bcBrView'}" data-v="${k}">${esc(l)}</a>`).join('')}</div>`;
 const bcBrOk=br=>{const u=bcUserBr();return !u||u===br;};
 /* ventas de la barbería */
@@ -293,7 +297,7 @@ reg('bcagenda','Agenda de turnos','agenda','bc_agenda',()=>{const D=G();const vb
    ${day===td&&nm>=BC_OPEN&&nm<BC_CLOSE?`<div class="bc-nowline" style="grid-column:1/-1;grid-row:${Math.floor((nm-BC_OPEN)/5)+2}"></div>`:''}</div></div>`;}
  return bcHead('Agenda de turnos','Por día, sucursal y barbero. Tocá un hueco para dar un turno o un turno para confirmarlo por WhatsApp, marcar que llegó, cobrarlo en Vender o reprogramarlo. Los turnos de la web entran solos como <b>a confirmar</b>.',
   `<button class="btn" data-act="bcPub">${ico('globe')} Ver el turnero web</button><button class="btn gold" data-act="bcNuevo">${ico('agenda')} Nuevo turno</button>`)
- +(bcUserBr()?bcBrTabs(vb):`<div class="ux-tabs" role="tablist" aria-label="Sucursal">${BC_BR.map(x=>`<a role="tab" tabindex="0" aria-selected="${vb===x.id}" class="${vb===x.id?'on':''}" data-act="bcBrView" data-v="${x.id}">${esc(x.name)}</a>`).join('')}</div>`)
+ +(bcUserBr()||!bcMulti()?bcBrTabs(vb):`<div class="ux-tabs" role="tablist" aria-label="Sucursal">${BC_BR.map(x=>`<a role="tab" tabindex="0" aria-selected="${vb===x.id}" class="${vb===x.id?'on':''}" data-act="bcBrView" data-v="${x.id}">${esc(x.name)}</a>`).join('')}</div>`)
  +`<div class="grid g4">${bcKpi('Turnos del día',T.filter(t=>t.st!=='cancel').length,cnt('hecho')+' atendidos')}${bcKpi('A confirmar',cnt('pend'),'mandá el WhatsApp de confirmación',cnt('pend')?'warn':'')}${bcKpi('Ocupación',closed?'—':Math.round(T.filter(t=>t.st!=='cancel'&&t.st!=='novino').reduce((a,t)=>a+t.dur,0)/(bcBarbs(vb).length*(BC_CLOSE-BC_OPEN))*100)+' %','de las horas de silla')}${bcKpi('Facturación prevista',money(T.filter(t=>t.st!=='cancel'&&t.st!=='novino').reduce((a,t)=>a+bcSvcTot(t.svcs),0)),'según los servicios reservados')}</div>`
  +head+grid
  +`<p class="sm mut" style="margin-top:.5rem">${Object.entries(BC_ST).map(([k,s])=>`<span class="dp-st" style="--c:${s.c}">${s.l}</span>`).join(' ')}</p>`;},
@@ -327,7 +331,7 @@ reg('bcrank','Ranking y trazabilidad','trofeo','bc_rank',()=>{const vb=bcViewBr(
  <div class="tw" style="margin-top:1rem"><table><thead><tr><th>#</th><th>Barbero</th><th class="r">Servicios</th><th class="r">Facturación</th><th class="r">Aporte a Bacano</th><th class="r">Ticket promedio</th><th class="r">Clientes</th><th class="r">Vuelven</th></tr></thead><tbody>
  ${rows.map((r,i)=>`<tr><td>${medal(i)}</td><td><b>${esc(bcBN(r.e.id))}</b> <small class="mut">${esc(bcBr(r.e.bc.br).short)}</small></td><td class="r">${r.l.n}</td><td class="r">${money(r.l.svc)}</td><td class="r">${money(r.l.bacano)}</td><td class="r">${money(r.l.ticket)}</td><td class="r">${r.l.clients}</td><td class="r">${r.ret} %</td></tr>`).join('')}</tbody></table></div>
  <div class="grid g2" style="margin-top:1rem"><div class="card"><h3>Servicios más pedidos · ${esc(lbl)}</h3>${svL.length?svL.map(([id,x])=>`<div class="bc-bar"><span>${esc((prod(id)||{name:id}).name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join(''):'<p class="mut">Sin servicios en el período.</p>'}</div>
- <div class="card"><h3>Centro vs. Norte</h3><div class="tw"><table><thead><tr><th></th>${cmp.map(c=>`<th class="r" style="color:${c.b.color}">${esc(c.b.short)}</th>`).join('')}</tr></thead><tbody>
+ <div class="card"${bcMulti()?'':' hidden'}><h3>Centro vs. Norte</h3><div class="tw"><table><thead><tr><th></th>${cmp.map(c=>`<th class="r" style="color:${c.b.color}">${esc(c.b.short)}</th>`).join('')}</tr></thead><tbody>
   ${[['Facturación','fact',money],['Servicios','n',v=>v],['Ventas de productos','prod',money],['Ticket promedio','tk',money],['Turnos que no vinieron','nov',v=>v+' %']].map(([l,k,fm])=>`<tr><td>${l}</td>${cmp.map(c=>`<td class="r">${fm(c[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`;},null,'Barbería');
 
 /* ===== Pantalla: Mis números (barbero) ===== */
@@ -341,7 +345,7 @@ reg('bcmis','Mis números','money2','bc_mis',()=>{const id=user&&user.empId;cons
 reg('bcstock','Stock por sucursal','sucur','bc_stock',()=>{const vb=bcViewBr();const P=S.products.filter(p=>p.active&&!p.archived&&!bcIsSvc(p)&&p.bcs);bcSyncAll();const q=bcNorm(BCU.stq);
  const L=P.filter(p=>!q||bcNorm(p.name).includes(q));const low=br=>P.filter(p=>(p.bcs[br]||0)<=(p.min||0));const val=P.reduce((a,p)=>a+p.stock*p.cost,0);
  const prov={};BC_BR.filter(b=>!vb||b.id===vb).forEach(b=>low(b.id).forEach(p=>{const k=p.prov||'';(prov[k]=prov[k]||[]).push({p,b,q:Math.max(1,(p.min||0)*2-(p.bcs[b.id]||0))});}));
- return bcHead('Stock por sucursal','Cada sucursal ve y mueve su stock; las ventas de Vender descuentan de la sucursal de la caja que cobró. Transferí entre Centro y Norte en dos toques. El alta de productos y precios es del administrador (en Stock e inventario).',
+ return bcHead('Stock por sucursal','Cada sucursal ve y mueve su stock; las ventas de Vender descuentan de la sucursal de la caja que cobró. '+(bcMulti()?'Transferí entre Centro y Norte en dos toques. ':'')+'El alta de productos y precios es del administrador (en Stock e inventario).',
   `<button class="btn" data-act="bcXfer">${ico('sucur')} Transferir entre sucursales</button><button class="btn gold" data-act="bcIngreso">+ Ingreso de mercadería</button>`)
  +bcBrTabs(vb)
  +`<div class="grid g4">${BC_BR.map(b=>bcKpi('Bajo el mínimo · '+b.short,low(b.id).length,low(b.id).filter(p=>(p.bcs[b.id]||0)<=0).length+' agotados',low(b.id).length?'red':'ok')).join('')}${bcKpi('Unidades en stock',P.reduce((a,p)=>a+p.stock,0),P.length+' productos')}${can('view_cost')?bcKpi('Valor del stock (costo)',money(val),'las dos sucursales'):''}</div>
@@ -380,6 +384,9 @@ reg('bcmkt','Campañas por WhatsApp','mega','bc_mkt',()=>{const k=BCU.mk;const L
 
 /* ---------- acciones ---------- */
 A.bcBrView=el=>{G().br.view=el.dataset.v;rerender();};
+A.bcMultiToggle=el=>{if(!can('config'))return toast('Sólo el administrador puede cambiarlo',1);const on=el.dataset.on==='1';G().br.multi=on;G().br.view='';bcApplyMulti();audit('SUCURSALES',on?'más de una sucursal':'una sola sucursal');save();toast(on?'Ahora se trabaja con más de una sucursal':'Ahora se trabaja con una sola sucursal');rerender();};
+function bcMultiCard(){const on=bcMulti();return '<div class="card" id="bc-multi" style="margin-bottom:1rem"><div class="row"><div class="sp"><h3 style="margin:0">¿Más de una sucursal?</h3><p class="sm mut" style="margin:.25rem 0 0">'+(on?'Hoy se trabaja con '+BC_ALL.length+' sucursales: Hoy en el local, agenda, stock y ranking se pueden ver por sucursal o juntas.':'Hoy se trabaja con una sola sucursal: no se muestran selectores ni comparativas entre sucursales.')+'</p></div>'+(can('config')?'<button class="btn '+(on?'':'gold')+'" data-act="bcMultiToggle" data-on="'+(on?'0':'1')+'">'+(on?'Usar una sola sucursal':'Usar más de una sucursal')+'</button>':'')+'</div></div>';}
+{const _sp=showPanel;showPanel=function(){bcApplyMulti();const r=_sp.apply(this,arguments);try{if(curScreen==='cajasx'){const v=$('#view');if(v&&!v.querySelector('#bc-multi'))v.insertAdjacentHTML('afterbegin',bcMultiCard());}}catch(e){}return r;};}
 A.bcEquipo=el=>{const b=bcBr(el.dataset.v);if(!b)return;bcSetEquipo(b.id);audit('CAJA_EQUIPO','Este equipo cobra en '+b.name);save();toast('Las ventas de este equipo entran en la caja de '+b.name+'.');rerender();};
 A.bcGoDay=el=>{BCU.agDay=el.dataset.v;go('bcagenda');};
 A.bcDay=el=>{const v=+el.dataset.v;const td=dkey(now());BCU.agDay=v===0?td:addDays(BCU.agDay||td,v);rerender();};
@@ -512,7 +519,7 @@ if(isBarberBuild()){
 
 /* ---------- API para la página pública (mismo equipo; datos de la demo) ---------- */
 window.BC_API={
- ctx:()=>({brs:BC_BR.map(b=>({id:b.id,name:b.name,short:b.short,zona:b.zona,dir:b.dir,tel:b.tel,wa:b.wa,hor:b.hor,color:b.color,sillas:b.sillas})),
+ ctx:()=>(bcApplyMulti(),{multi:bcMulti(),brs:BC_BR.map(b=>({id:b.id,name:b.name,short:b.short,zona:b.zona,dir:b.dir,tel:b.tel,wa:b.wa,hor:b.hor,color:b.color,sillas:b.sillas})),
   barbs:bcBarbs().map(e=>({id:e.id,name:bcBN(e.id),apodo:e.bc.apodo,esp:e.bc.esp,br:e.bc.br,color:e.bc.color,desde:e.bc.desde})),
   svcs:BC_SVC.map(([id])=>prod(id)).filter(p=>p&&p.active).map(p=>({id:p.id,n:p.name,d:p.desc||'',price:p.price/100,dur:p.svc.dur,star:!!p.featured})),
   cats:BC_CATS.filter(c=>c[0]!=='bc-svc').map(c=>({id:c[0],n:c[3]})),
@@ -536,6 +543,7 @@ window.BC_API={
   const nm=String(o.name||'').replace(/[<>]/g,'').trim().slice(0,40);const tot=L.reduce((a,x)=>a+x.p.price*x.q,0);
   S.orderReqs.push({id:uid(),ts:now(),total:tot,n:L.length,coupon:'',br:br.id});if(S.orderReqs.length>300)S.orderReqs.shift();audit('PEDIDO_WEB','retiro en '+br.short+' · '+L.length+' producto(s) · '+money(tot));save();
   return{ok:true,wa:waLink('Hola '+br.name+'! Quiero reservar para retirar y pagar en el local:\n'+L.map(x=>'• '+x.q+' × '+x.p.name+' ('+money(x.p.price*x.q)+')').join('\n')+'\nTotal: '+money(tot)+(nm?'\nSoy '+nm+'.':''),br.wa)};},
+ hideAcc:()=>{try{return !!mCfg().hideTeamBtn;}catch(e){return false;}},
  openPanel:()=>{location.hash='#acceso';}};
 
 /* ---------- integración con la navegación, el Resumen, los avisos y el ingreso ---------- */
