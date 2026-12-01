@@ -111,7 +111,11 @@ if 'p99-bc-final' not in b:
     b=b.replace(o,"if PROFILE=='barber': parts.append('p99-bc-final.js')\n"+o,1); wr('build.py',b)
 
 # 9 · en el carrito de Vender, un servicio no muestra «Sin stock»
-rep('p3b-pos.js',"return q&&qtyIn(l.pid)>q.stock+1e-9?`<div class=","return q&&!q.svc&&qtyIn(l.pid)>q.stock+1e-9?`<div class=",'!q.svc&&qtyIn(l.pid)')
+rep('p3b-pos.js',"return q&&qtyIn(l.pid)>q.stock+1e-9?`<div class=","return q&&!String(q.id).startsWith('sv-')&&qtyIn(l.pid)>q.stock+1e-9?`<div class=","!String(q.id).startsWith('sv-')&&qtyIn")
+
+# 10 · al agregar un servicio a Vender no se avisa «Sin stock» (un servicio no tiene stock)
+rep('p3b-pos.js',"if(cur+step>stockOf(p))toast('Sin stock: se vende igual","if(!String(p.id).startsWith('sv-')&&cur+step>stockOf(p))toast('Sin stock: se vende igual","startsWith('sv-')&&cur+step")
+if os.path.exists(loc('p32-fraccion.js')): rep('p32-fraccion.js',"if(cur+qty>stockOf(p)+1e-9)toast('Sin stock:","if(!String(p.id).startsWith('sv-')&&cur+qty>stockOf(p)+1e-9)toast('Sin stock:","startsWith('sv-')&&cur+qty")
 # la capa queda también dentro de la fuente (para recompilar desde el repositorio de la demo)
 dst=os.path.join(D,'capa-barberia')
 if os.path.abspath(dst)!=os.path.abspath(here):

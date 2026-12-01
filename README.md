@@ -38,7 +38,7 @@ Bacano pasó del núcleo V26.65 al **núcleo actual del Sistema VB (V27.57)**, e
 - Portada pública: el menú superior baja a cada sección y el logo abre el acceso del equipo (doble clic/toque, o 5 toques en 3 s).
 - **Más de una sucursal es opcional**: en *Cajas y sucursales* hay un interruptor «¿Más de una sucursal?». Con «una sola» desaparecen los selectores y comparativas de sucursal y la sección de sucursales de la portada.
 
-**Recompilar:** `cd fuente && IV=1 python3 build.py barber ../index.html` (genera también `sw.js`, los manifiestos y los íconos; necesita Python con Pillow y Node). La capa de barbería está en `fuente/capa-barberia/` (`patch_bc.py` la aplica sobre el código del núcleo).
+**Recompilar:** `cd fuente && IV=1 POS3=1 python3 build.py barber ../index.html` (genera también `sw.js`, los manifiestos y los íconos; necesita Python con Pillow y Node). La capa de barbería está en `fuente/capa-barberia/` (`patch_bc.py` la aplica sobre el código del núcleo).
 
 ## Lo propio de la barbería (sección «Barbería»)
 - **Hoy en el local:** las sillas en vivo (atendiendo, libre, próximo turno), **Llegó → Empezar → Cobrar** y la **cola de espera** para clientes sin turno.
@@ -82,3 +82,8 @@ Desarrollado por **VINCULAR BUSINESS** · Celular (387) 4484132 · https://www.v
 ## V27.59 · Fotos en el ticket y Apariencia (01/12/2026)
 - En Vender, cada línea del ticket muestra la foto del producto (o su inicial si todavía no tiene foto).
 - Configuración → Apariencia: Claro / Oscuro / Sistema con interruptores y «Tamaño de letra» Pequeña / Mediana / Grande (se guarda en cada equipo).
+
+## V27.60 · Vender con tarjetas (01/12/2026)
+- Vender con «⚡ Más vendidos», tarjetas con ✂️ para los servicios y la inicial para los productos, ticket fijo y barra inferior en el celular.
+- Al tocar un servicio aparece enseguida «Barbero que hizo el trabajo» (antes recién al refrescar la pantalla).
+- Los servicios ya no muestran el aviso «Sin stock» al agregarlos.

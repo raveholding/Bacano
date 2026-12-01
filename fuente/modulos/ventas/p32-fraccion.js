@@ -5,7 +5,7 @@
 function frUnits(p){return p.unit==='l'?{chico:'ml',grande:'L',big:'litros',q:[[250,'250 ml'],[500,'500 ml'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'g',grande:'kg',big:'kilos',q:[[100,'100 g'],[250,'250 g'],[500,'500 g'],[1000,'1 kg']]};}
 function frAdd(p,qty,src){qty=Math.round(qty*1000)/1000;if(!(qty>0))return toast('Indicá cuánto.',1);
  const cur=qtyIn(p.id);if(!canOver(p)&&cur+qty>stockOf(p)+1e-9){toast('Sin stock suficiente de '+p.name+' (quedan '+numAR(stockOf(p),3)+' '+unitLbl(p.unit)+')',1);return false;}
- if(cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
+ if(!String(p.id).startsWith('sv-')&&cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
  pos.lines.push({pid:p.id,name:pfull(p),rubro:p.rubro,qty,price:p.price,cost:p.cost,unit:p.unit,list:p.price,src:src||'fraccionado'});pos.sel=pos.lines.length-1;posCart();
  try{const id=p.id;$$('[data-act="padd"][data-id="'+id+'"]').forEach(x=>{x.classList.remove('p3-hit');void x.offsetWidth;x.classList.add('p3-hit');setTimeout(()=>x.classList.remove('p3-hit'),450);});}catch(e){}
  if(typeof posFocusSearch==='function')posFocusSearch();return true;}
