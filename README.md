@@ -61,3 +61,8 @@ Desarrollado por **VINCULAR BUSINESS** · Celular (387) 4484132 · https://www.v
 ## V27.50 · Rediseño de pantallas (01/12/2026)
 - Mismo rediseño que Almacén RAVE en las pantallas del sistema: Inventario de a 60 y en tarjetas en el celular, Caja con botones grandes arriba, Mermas, toda tabla que no entra pasa a tarjetas, ayudas largas plegadas en «ℹ️ Ayuda», notas técnicas fuera de la vista y sin marcas «[VERIFICAR]».
 - Se agrega con `python3 tools/vb_diseno.py index.html`; el código está en `tools/vb_diseno.js`. Las pantallas de la barbería no se modificaron.
+
+## V27.51 · Portada y sucursales opcionales (01/12/2026)
+- **Menú superior de la portada pública** (Servicios, Equipo, Productos, Club Bacano, Sucursales): ahora bajan a su sección. Antes recargaban la página.
+- **Acceso oculto al sistema en el logo**: doble clic (o doble toque) sobre el logo o el nombre, o 5 toques seguidos al logo en 3 segundos. El botón «Acceso del equipo» del pie se puede ocultar desde Configuración → Menú digital → Accesos (antes esa opción no hacía nada).
+- **Más de una sucursal es opcional**: en *Cajas y sucursales* hay un interruptor «¿Más de una sucursal?». Con «una sola» se usa sólo la primera: desaparecen los selectores de sucursal, la comparativa Centro vs. Norte y, en la portada, el texto y la sección de sucursales. Sólo lo cambia el administrador y queda guardado.
