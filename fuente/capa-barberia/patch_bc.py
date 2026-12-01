@@ -100,6 +100,18 @@ if 'SIN_PUSH_BARBER' not in b:
        "    if PROFILE=='barber' and '/* V26.73 · Notificaciones push' in sw: sw=sw[:sw.index('/* V26.73 · Notificaciones push')].rstrip()+'\\n'\n    open(os.path.join(d,'sw.js'),'w',encoding='utf8').write(sw)\nopen(out,'w',encoding='utf8').write(html)\npwa_files(os.path.dirname(os.path.abspath(out)))\n"
        "if PROFILE=='barber':\n    import tempfile,shutil\n    _t=tempfile.mkdtemp();shutil.copy(out,os.path.join(_t,'index.html'))\n    for _s in ('quitar_notif.py','quitar_portero.py'): subprocess.check_call(['python3',os.path.join(os.path.dirname(os.path.abspath(__file__)),'capa-barberia',_s),_t],stdout=subprocess.DEVNULL)\n    shutil.copy(os.path.join(_t,'index.html'),out);html=open(out,encoding='utf8').read();shutil.rmtree(_t)\n")
     wr('build.py',b)
+
+# 8 · Bacano no lleva Mi portal, Finanzas, Contabilidad, Reparto ni Hoja de ruta
+rep('p2-core.js',"if(typeof omniDemoSeed==='function')omniDemoSeed(r);","if(typeof omniDemoSeed==='function')omniDemoSeed(r);if(typeof isBarberBuild==='function'&&isBarberBuild()&&typeof barberLimpiar==='function')barberLimpiar(r);",'barberLimpiar(r)')
+shutil.copy(os.path.join(here,'p99-bc-final.js'),os.path.join(D,'modulos/perfiles/p99-bc-final.js'))
+b=rd('build.py')
+if 'p99-bc-final' not in b:
+    o="html=head+'\\n'+vbj+"
+    assert b.count(o)==1
+    b=b.replace(o,"if PROFILE=='barber': parts.append('p99-bc-final.js')\n"+o,1); wr('build.py',b)
+
+# 9 · en el carrito de Vender, un servicio no muestra «Sin stock»
+rep('p3b-pos.js',"return q&&qtyIn(l.pid)>q.stock+1e-9?`<div class=","return q&&!q.svc&&qtyIn(l.pid)>q.stock+1e-9?`<div class=",'!q.svc&&qtyIn(l.pid)')
 # la capa queda también dentro de la fuente (para recompilar desde el repositorio de la demo)
 dst=os.path.join(D,'capa-barberia')
 if os.path.abspath(dst)!=os.path.abspath(here):

@@ -109,12 +109,11 @@ function barberBase(d){if(typeof window==='undefined'||!window.__bcReady)return 
   {id:'t5',title:'Liquidar comisiones y cobrar alquiler de sillas',puestoId:'pu_soc',freq:'monthly',dom:1,active:true}];
  d.users=[{id:'u1',name:'Administrador',role:'admin',pin:'1111',empId:'a1'},{id:'u2',name:'Julián Ferreyra · Encargado Centro',role:'supervisor',pin:'2222',empId:'b1',bcBr:'centro'},
   {id:'u3',name:'Lucas Medina · Encargado Norte',role:'supervisor',pin:'3333',empId:'b5',bcBr:'norte'},{id:'u4',name:'Tomás Gutiérrez · Barbero Centro',role:'barbero',pin:'4444',empId:'b3',bcBr:'centro'},
-  {id:'u5',name:'Recepción Centro · Micaela',role:'mostrador',pin:'0000',empId:'r1',bcBr:'centro'},{id:'u6',name:'Recepción Norte · Rocío',role:'mostrador',pin:'5555',empId:'r2',bcBr:'norte'},
-  {id:'u-emp',name:'Portal del empleado',role:'empleado',pin:'7777',empId:'r1'}];
+  {id:'u5',name:'Recepción Centro · Micaela',role:'mostrador',pin:'0000',empId:'r1',bcBr:'centro'},{id:'u6',name:'Recepción Norte · Rocío',role:'mostrador',pin:'5555',empId:'r2',bcBr:'norte'}];
  d.roles=d.roles||{};const add=(r,L)=>{d.roles[r]=Array.from(new Set((d.roles[r]||[]).concat(L)));};
  add('admin',['bc_agenda','bc_barb','bc_rank','bc_stock','bc_mkt','bc_mis']);add('supervisor',['bc_agenda','bc_barb','bc_rank','bc_stock','bc_mkt','bc_mis','dashboard']);
  add('mostrador',['bc_agenda','bc_mkt']);
- d.roles.barbero=['bc_agenda','bc_mis','sell','customers','tasks','portal'];
+ d.roles.barbero=['bc_agenda','bc_mis','sell','customers','tasks'];
  d.suppliers=BC_PROV.map(([id,n,rubro,tel,mail,saldo],i)=>({id,razon:n,cuit:bcCuit(i+1),iva:i%2?'Responsable Inscripto':'Monotributista',email:mail,tel,dir:'Salta (ejemplo) · '+rubro,saldo,activo:true,ts:Date.now()-90*BCD}));
  d.supLedger=d.suppliers.filter(s=>s.saldo>0).map((s,i)=>({id:'sl'+i,seq:i+1,provId:s.id,tipo:'Factura',monto:s.saldo,saldo:s.saldo,ts:Date.now()-(4+i*6)*BCD,ref:'FC A 0003-000'+(812+i)+' (ejemplo)'}));
  d.bc=null;
@@ -126,6 +125,8 @@ const BC_APE=['Tolaba','Vilte','Saravia','Figueroa','Aguirre','Flores','Cruz','G
 const BC_NOTE=['Prefiere degradé bajo, nunca rapado arriba','Viene con su hijo los sábados','Le gusta la barba bien marcada','Pide toalla caliente siempre','Cliente desde la apertura','Paga siempre por transferencia','Llega justo a horario, no hacerlo esperar','','','',''];
 function bcRng(seed){let s=seed;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};}
 const bcWpick=(R,a,w)=>{const t=a.reduce((x,y)=>x+w(y),0);let r=R()*t;for(const x of a){r-=w(x);if(r<=0)return x;}return a[a.length-1];};
+/* Bacano no lleva Mi portal, Finanzas y contabilidad, Reparto ni Hoja de ruta: se apagan y se saca el usuario del contador */
+function barberLimpiar(d){d.users=(d.users||[]).filter(u=>u.role!=='contador'&&u.role!=='empleado');d.cfg=d.cfg||{};['fin','rep','acct'].forEach(k=>{if(d.cfg[k])d.cfg[k].on=false;});}
 function barberExtras(){if(!isBarberBuild())return;const t0=now();const R=bcRng(4417);const td=dkey(t0);
  /* 90 clientes del Club (ejemplo) */
  const used=new Set();const C=[];let i=0;
@@ -495,24 +496,30 @@ A.bcMovs=el=>{const p=prod(el.dataset.id);if(!p)return;const M=G().moves.filter(
 
 /* ---------- integración con Vender: barbero que atendió, sucursal, sello por visita y stock de la sucursal ---------- */
 if(isBarberBuild()){
- const _cs=commitSale;commitSale=function(method,arca,channel,lines,opts){const src=pos.bcSrc&&lines===pos.lines?pos.bcSrc:null;const barb=lines===pos.lines?(pos.bcBarb||''):'';const r=_cs.apply(this,arguments);
+ const _cs=commitSale;commitSale=function(method,arca,channel,lines,opts){const src=pos.bcSrc&&lines===pos.lines?pos.bcSrc:null;const barb=lines===pos.lines?(pos.bcBarb||''):'';const det=lines===pos.lines?String(pos.bcDet||'').replace(/[<>]/g,'').trim().slice(0,120):'';
+  const svcL=(lines||[]).filter(l=>String(l.pid).startsWith('sv-')&&l.pid!==BC_TIP);
+  if(lines===pos.lines&&svcL.length&&!src&&!barb)return{err:'Elegí el barbero que hizo el trabajo antes de cobrar.'};
+  const r=_cs.apply(this,arguments);
   if(r&&r.sale){try{const s=r.sale;const se=S.sessions.find(x=>x.id===s.sessId);const b=se?bcBrOfBranch(se.branchId):null;const br=b?b.id:bcEquipoBr();
-   const tip=s.items.filter(i=>i.pid===BC_TIP).reduce((a,i)=>a+lineTotal(i),0);s.bc={barb:src?src.barb:barb,br,turno:src?src.turno:'',tip};
+   const tip=s.items.filter(i=>i.pid===BC_TIP).reduce((a,i)=>a+lineTotal(i),0);s.bc={barb:src?src.barb:barb,br,turno:src?src.turno:'',tip};if(det)s.bc.det=det;
+   /* servicio vendido en el mostrador sin turno previo: queda como un turno más, ya atendido, del barbero elegido */
+   if(!src&&barb&&svcL.length){const d0=new Date(now());const dur=bcSvcDur(svcL.map(l=>l.pid));const tm=Math.max(0,d0.getHours()*60+d0.getMinutes()-dur);const c=s.cust?S.customers.find(x=>x.id===s.cust):null;
+    const nt=bcNewTurno({br,barb,day:dkey(now()),t:tm,dur,svcs:svcL.map(l=>l.pid),cust:s.cust||'',name:c?((c.name||'')+' '+(c.last||'')).trim():'Cliente del mostrador',tel:c?(c.wa||''):'',origin:'mostrador',note:det,st:'hecho',by:bcActor()});if(nt){nt.saleId=s.id;nt.walk=1;bcLog(nt,'hecho');s.bc.turno=nt.id;}}
    /* stock de la sucursal */
    s.items.forEach(it=>{const p=prod(it.pid);if(p&&p.bcs&&!bcIsSvc(p)){p.bcs[br]=Math.round(((p.bcs[br]||0)-it.qty)*1000)/1000;}});
    /* el turno queda atendido */
-   if(src){const t=bcTur(src.turno);if(t){bcLog(t,'hecho');t.saleId=s.id;}}
+   if(src){const t=bcTur(src.turno);if(t){bcLog(t,'hecho');t.saleId=s.id;if(det)t.note=(t.note?t.note+' · ':'')+det;}}
    /* cada visita con servicio suma un sello del Club (los productos solos no suman) */
    if(s.cust&&!s.stamped&&s.items.some(i=>String(i.pid).startsWith('sv-')&&i.pid!==BC_TIP&&lineTotal(i)>0)){S.loyalty.ledger.push({id:uid(),cust:s.cust,ts:now(),kind:'stamp',n:1,ref:'visita '+s.n,user:user?user.name:'sistema'});s.stamped=true;s.bcStamp=1;}
    if(s.bc.barb)audit('VENTA_BARBERO',s.n+' · atendió '+bcBN(s.bc.barb)+' · '+bcBr(br).short+(tip?' · propina '+money(tip):''));
-   pos.bcSrc=null;pos.bcBarb='';save();}catch(e){console.warn(e);}}
+   pos.bcSrc=null;pos.bcBarb='';pos.bcDet='';save();}catch(e){console.warn(e);}}
   return r;};
  const _vR=SCREENS.vender&&SCREENS.vender.render;if(_vR)SCREENS.vender.render=function(){const h=_vR.apply(this,arguments);const svc=pos.lines.some(l=>String(l.pid).startsWith('sv-'));const eb=bcBr(bcEquipoBr());
   let bar=`<div class="bc-vbar"><span>${ico('sucur')} Caja de <b>${esc(eb.name)}</b></span>`;
   if(pos.bcSrc)bar+=`<span>Cobrando el <b>${esc(pos.bcSrc.label)}</b>: al cobrar el turno queda atendido y suma el sello.</span><button class="btn sm" data-act="bcSrcX">Soltar el turno</button>`;
-  else if(svc)bar+=`<label class="row" style="gap:.4rem;align-items:center;margin:0"><span>Barbero que atendió</span><select id="bc-vb" style="max-width:220px"><option value="">— elegir —</option>${bcBarbs(eb.id).map(e=>`<option value="${e.id}" ${pos.bcBarb===e.id?'selected':''}>${esc(bcBN(e.id))}</option>`).join('')}</select></label>${pos.bcBarb?'':'<span class="bc-warn">Sin barbero, el servicio no entra en su liquidación.</span>'}<button class="btn sm" data-act="bcTipAdd">+ Propina</button>`;
+  else if(svc)bar+=`<label class="row" style="gap:.4rem;align-items:center;margin:0"><span>Barbero que hizo el trabajo <b style="color:var(--gold)">*</b></span><select id="bc-vb" style="max-width:220px"><option value="">— elegir (obligatorio) —</option>${bcBarbs(eb.id).map(e=>`<option value="${e.id}" ${pos.bcBarb===e.id?'selected':''}>${esc(bcBN(e.id))}</option>`).join('')}</select></label><label class="row" style="gap:.4rem;align-items:center;margin:0;flex:1;min-width:200px"><span>Detalle</span><input id="bc-vd" maxlength="120" placeholder="Opcional: qué se hizo (ej. fade 2 y perfilado)" value="${esc(pos.bcDet||'')}" style="flex:1"></label>${pos.bcBarb?'':'<span class="bc-warn">Elegí el barbero: queda registrado como un turno más y entra en su liquidación.</span>'}<button class="btn sm" data-act="bcTipAdd">+ Propina</button>`;
   return bar+'</div>'+h;};
- const _vA=SCREENS.vender&&SCREENS.vender.after;SCREENS.vender.after=function(){const r=_vA?_vA.apply(this,arguments):undefined;const s=$('#bc-vb');if(s)s.addEventListener('change',()=>{pos.bcBarb=s.value;rerender();});return r;};
+ const _vA=SCREENS.vender&&SCREENS.vender.after;SCREENS.vender.after=function(){const r=_vA?_vA.apply(this,arguments):undefined;const s=$('#bc-vb');if(s)s.addEventListener('change',()=>{pos.bcBarb=s.value;rerender();});const d=$('#bc-vd');if(d)d.addEventListener('input',()=>{pos.bcDet=d.value.slice(0,120);});return r;};
  A.bcSrcX=()=>{pos.bcSrc=null;rerender();toast('La venta sigue en Vender, sin cerrar el turno.');};
  A.bcTipAdd=()=>{if(!pos.bcBarb)return toast('Elegí primero el barbero que atendió.',1);modal('Propina para '+bcBF(pos.bcBarb),`<label for="bc-tp2">Importe ($)</label>${numIn('bc-tp2',100000,'0')}`,{okText:'Sumar',onOk:w=>{const v=cents(val('bc-tp2'));if(!(v>0))return w._err('Importe inválido.'),false;const p=prod(BC_TIP);pos.lines.push({pid:p.id,name:p.name+' · '+bcBF(pos.bcBarb),rubro:p.rubro,qty:1,price:v,cost:0,unit:'u',list:v});pos.sel=pos.lines.length-1;rerender();}});};
 }

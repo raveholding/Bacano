@@ -80,7 +80,7 @@ def brand(h):
                 ('Almacén y Licorería RAVE','Bacano Barber Shop'),('Almacén y Licorería · Salta','Show Room · Barber Shop · Salta')]:
         h=h.replace(o,n)
     m=re.search(r"Usuarios de prueba: ADMIN[^<]*",h); assert m,'texto de usuarios de prueba no encontrado'
-    h=h[:m.start()]+'Usuarios de prueba: Administrador 1111 · Julián, encargado Centro 2222 · Lucas, encargado Norte 3333 · Tomás, barbero 4444 · Recepción Centro 0000 · Recepción Norte 5555 · Portal del empleado 7777'+h[m.end():]
+    h=h[:m.start()]+'Usuarios de prueba: Administrador 1111 · Julián, encargado Centro 2222 · Lucas, encargado Norte 3333 · Tomás, barbero 4444 · Recepción Centro 0000 · Recepción Norte 5555'+h[m.end():]
     # sin notificaciones push (se quitó el módulo al compilar): fuera el permiso y los textos que lo nombran
     h=h.replace("PERMS={push:'Notificaciones push: campañas a los clientes del Club',","PERMS={",1).replace("Atención al cliente, WhatsApp y avisos push","Atención al cliente y WhatsApp")
     h=h.replace("['transfer_funds','hr_approve','finance','push']","['transfer_funds','hr_approve','finance']").replace("'accounting_admin','push'])if","'accounting_admin'])if").replace("'menuadmin','crm','push','botwa']","'menuadmin','crm','botwa']")

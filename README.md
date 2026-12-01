@@ -16,7 +16,6 @@ Un solo archivo (`index.html`): página pública adelante y panel del equipo en 
 | Tomás Gutiérrez | Barbero · Centro | 4444 | Su agenda, Vender, Club y **Mis números** |
 | Recepción Centro · Micaela | Caja | 0000 | Hoy en el local, agenda, caja, Club y campañas de Centro |
 | Recepción Norte · Rocío | Caja | 5555 | Ídem, Norte |
-| Portal del empleado | Empleado | 7777 | Fichaje, recibos, licencias |
 
 **Es una demo.** Servicios, precios, barberos, clientes, turnos y ventas son de ejemplo y se guardan sólo en el navegador de quien la prueba (*Configuración → Restablecer datos de demostración* vuelve al inicio). La factura ARCA es de demostración (sin validez fiscal).
 
@@ -32,7 +31,8 @@ La demo anterior era una aplicación aparte. Ahora corre **sobre el Sistema VB c
 ## V27.57 · Sistema nuevo adaptado a la barbería (01/12/2026)
 Bacano pasó del núcleo V26.65 al **núcleo actual del Sistema VB (V27.57)**, el mismo de Almacén RAVE, y se le volvió a aplicar la capa de barbería. Se ven todas las mejoras de diseño y funciones de las últimas versiones:
 - Diseño profesional en todas las pantallas: barra de pestañas abajo en el celular, **Launch pad**, Inicio más corto, tablas que pasan a tarjetas en el celular, ayudas largas plegadas, Caja con pasos y botones grandes, sin notas técnicas ni «[VERIFICAR]».
-- Finanzas y contabilidad, Atención al cliente, asistente, precios y etiquetas, compras, RR. HH. y el resto de lo nuevo del núcleo. Reparto y Hoja de ruta quedan como módulos opcionales (apagados).
+- Atención al cliente, asistente, precios y etiquetas, compras, RR. HH. y el resto de lo nuevo del núcleo. **Bacano no lleva** Mi portal, Finanzas, Contabilidad, Reparto ni Hoja de ruta: no aparecen en el menú, el Launch pad ni la búsqueda.
+- **Vender (mostrador):** al cobrar un corte o servicio hay que elegir el **barbero que hizo el trabajo** (obligatorio) y se puede escribir un **detalle**. La venta queda registrada como un **turno más, ya atendido**, en la agenda y en la liquidación de ese barbero.
 - Sin notificaciones push ni portero/seguridad (no forman parte de las demos).
 - App instalable (PWA) con la marca de Bacano.
 - Portada pública: el menú superior baja a cada sección y el logo abre el acceso del equipo (doble clic/toque, o 5 toques en 3 s).
