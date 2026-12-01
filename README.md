@@ -57,3 +57,7 @@ Prueba en navegador real: `fuente/capa-barberia/pruebas/bc1.py`.
 Límites honestos: el aislamiento de datos por sucursal en el servidor está pendiente (en la demo cada usuario ve su sucursal en las pantallas de barbería); textos legales son plantillas [VERIFICAR]; periféricos y NFC sin probar con equipos reales; ARCA real necesita el certificado del comercio.
 
 Desarrollado por **VINCULAR BUSINESS** · Celular (387) 4484132 · https://www.vincularbusiness.com.ar/ · vincularbusiness@gmail.com · *“Tu idea, en buenas manos.”*
+
+## V27.50 · Rediseño de pantallas (01/12/2026)
+- Mismo rediseño que Almacén RAVE en las pantallas del sistema: Inventario de a 60 y en tarjetas en el celular, Caja con botones grandes arriba, Mermas, toda tabla que no entra pasa a tarjetas, ayudas largas plegadas en «ℹ️ Ayuda», notas técnicas fuera de la vista y sin marcas «[VERIFICAR]».
+- Se agrega con `python3 tools/vb_diseno.py index.html`; el código está en `tools/vb_diseno.js`. Las pantallas de la barbería no se modificaron.
