@@ -78,3 +78,7 @@ Desarrollado por **VINCULAR BUSINESS** · Celular (387) 4484132 · https://www.v
 - **Menú superior de la portada pública** (Servicios, Equipo, Productos, Club Bacano, Sucursales): ahora bajan a su sección. Antes recargaban la página.
 - **Acceso oculto al sistema en el logo**: doble clic (o doble toque) sobre el logo o el nombre, o 5 toques seguidos al logo en 3 segundos. El botón «Acceso del equipo» del pie se puede ocultar desde Configuración → Menú digital → Accesos (antes esa opción no hacía nada).
 - **Más de una sucursal es opcional**: en *Cajas y sucursales* hay un interruptor «¿Más de una sucursal?». Con «una sola» se usa sólo la primera: desaparecen los selectores de sucursal, la comparativa Centro vs. Norte y, en la portada, el texto y la sección de sucursales. Sólo lo cambia el administrador y queda guardado.
+
+## V27.59 · Fotos en el ticket y Apariencia (01/12/2026)
+- En Vender, cada línea del ticket muestra la foto del producto (o su inicial si todavía no tiene foto).
+- Configuración → Apariencia: Claro / Oscuro / Sistema con interruptores y «Tamaño de letra» Pequeña / Mediana / Grande (se guarda en cada equipo).
