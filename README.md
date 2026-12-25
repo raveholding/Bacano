@@ -91,4 +91,5 @@ Desarrollado por **VINCULAR BUSINESS** · Celular (387) 4484132 · https://www.v
 ## Mejoras de Vincular Business (24/12/2026)
 - Al marcar un artículo (toque, buscador o lector) el sistema pasa **siempre directo a la cantidad**; con Enter vuelve al buscador. En el celular aparece la barra de cantidad con − y +.
 - Menú lateral que se pliega solo o queda fijo, y barra superior con botones parejos. No cambia funciones ni datos.
-- Es una capa al final de `index.html` (`<script id="vb-mejoras">`). **Después de cada armado** hay que volver a aplicarla: `python3 <AlmacenRAVE>/tools/mejoras/inyectar.py index.html --sin-portal` (repetible).
+- Es una capa al final de `index.html` (`<script id="vb-mejoras">`). **Después de cada armado** hay que volver a aplicarla: `python3 <AlmacenRAVE>/tools/mejoras/inyectar.py index.html --sin-portal --sin-asistente` (repetible).
+- 25/12/2026: este sistema no lleva asistente; queda oculto (no se borró nada).
