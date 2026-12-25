@@ -87,3 +87,8 @@ Desarrollado por **VINCULAR BUSINESS** · Celular (387) 4484132 · https://www.v
 - Vender con «⚡ Más vendidos», tarjetas con ✂️ para los servicios y la inicial para los productos, ticket fijo y barra inferior en el celular.
 - Al tocar un servicio aparece enseguida «Barbero que hizo el trabajo» (antes recién al refrescar la pantalla).
 - Los servicios ya no muestran el aviso «Sin stock» al agregarlos.
+
+## Mejoras de Vincular Business (24/12/2026)
+- Al marcar un artículo (toque, buscador o lector) el sistema pasa **siempre directo a la cantidad**; con Enter vuelve al buscador. En el celular aparece la barra de cantidad con − y +.
+- Menú lateral que se pliega solo o queda fijo, y barra superior con botones parejos. No cambia funciones ni datos.
+- Es una capa al final de `index.html` (`<script id="vb-mejoras">`). **Después de cada armado** hay que volver a aplicarla: `python3 <AlmacenRAVE>/tools/mejoras/inyectar.py index.html --sin-portal` (repetible).
