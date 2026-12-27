@@ -237,7 +237,8 @@ if PROFILE=='barber':
     html=bc_brand.brand(html)
 # V26.69 · app instalable (PWA): manifiesto del sistema, manifiesto del Club, service worker e íconos junto al HTML
 APPN={'demo-vb':(DEMO['nombre'] if DEMO else '','VB','Club VB'),'cliente':('AlmacenRAVE','RAVE','Club RAVE'),'kini':('Kini Distribuidora','Kini','Club Kini'),'v3':('Sistema VB Empresas','VB','Club VB'),'solo':('Sistema VB','VB','Club VB')}.get('cliente' if V=='cliente' else ('demo-vb' if DEMO else PROFILE),('Sistema RAVE','RAVE','Club RAVE'))
-html=html.replace('<meta name="theme-color" content="#242220">','<meta name="theme-color" content="#242220">\n<link rel="manifest" id="pwa-man" href="app.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="%s">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'%APPN[1],1)
+_tc=re.search(r'<meta name="theme-color" content="#\w{6}">',html).group(0)  # la capa puede haber cambiado el color antes
+html=html.replace(_tc,_tc+'\n<link rel="manifest" id="pwa-man" href="app.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="%s">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'%APPN[1],1)
 html=html.replace("base-uri 'none'","manifest-src 'self'; worker-src 'self'; base-uri 'none'",1)
 def pwa_files(d):
     from PIL import Image,ImageDraw,ImageFont
@@ -255,6 +256,10 @@ def pwa_files(d):
         return im
     for n in (180,192,512):icon(n).save(os.path.join(d,'app-%d.png'%n),optimize=True)
     icon(512,True).save(os.path.join(d,'app-512m.png'),optimize=True)
+    # Ícono propio del cliente (estándar de Vincular Business)
+    if os.path.exists('assets/pwa/app-512.png'):
+        import shutil
+        for n in('180','192','512','512m'):shutil.copy('assets/pwa/app-%s.png'%n,os.path.join(d,'app-%s.png'%n))
     ic=[{'src':'app-192.png','sizes':'192x192','type':'image/png'},{'src':'app-512.png','sizes':'512x512','type':'image/png'},{'src':'app-512m.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]
     base={'lang':'es-AR','dir':'ltr','display':'standalone','display_override':['standalone','minimal-ui'],'background_color':TH,'theme_color':TH,'scope':'./','icons':ic}
     APP=('Bacano','Bacano','Club Bacano') if PROFILE=='barber' else APPN
