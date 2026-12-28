@@ -6,8 +6,8 @@
   "standalone",
   "minimal-ui"
  ],
- "background_color": "#141414",
- "theme_color": "#141414",
+ "background_color": "#222222",
+ "theme_color": "#222222",
  "scope": "./",
  "icons": [
   {
@@ -30,7 +30,7 @@
  "id": "./?app=sistema",
  "name": "Bacano · Sistema",
  "short_name": "Bacano",
- "description": "Sistema de gestión de la barbería: agenda, caja, stock, barberos y Club.",
+ "description": "Bacano: turnos, ventas, caja, stock y clientes.",
  "start_url": "./#acceso",
  "orientation": "any",
  "categories": [
@@ -43,12 +43,8 @@
    "url": "./#panel/vender"
   },
   {
-   "name": "Agenda",
+   "name": "Agenda de turnos",
    "url": "./#panel/bcagenda"
-  },
-  {
-   "name": "Hoy en el local",
-   "url": "./#panel/bchoy"
   }
  ]
 }
