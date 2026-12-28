@@ -22,7 +22,7 @@ Sistema de Bacano (barbería, Salta, sucursales Centro y Norte) armado desde la 
 No editar `index.html` a mano. En AlmacenRAVE: `sh tools/clientes/armar-bacano.sh <salida> <carpeta de este repo>`.
 - Turnos: `fuente/modulos/capas/salud`. Lo propio de Bacano: `fuente/modulos/capas/bacano` y `tools/clientes/bacano_marca.py`.
 - Ya no hace falta la capa `vb-mejoras` (`inyectar.py`): todo viene del núcleo.
-- La versión anterior (V27.60, con su propia `fuente/`) quedó en la etiqueta `antes-v29.10`.
+- La versión anterior (V27.60, con su propia `fuente/`) quedó en el historial, commit `83dec09`.
 
 ## Lo propio de Bacano
 - Barbero obligatorio al cobrar un servicio en Vender, con detalle opcional; queda como un turno atendido.
